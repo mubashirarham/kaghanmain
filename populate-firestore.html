@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Firestore Database Populator | smmp-4b3cc</title>
+    <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
@@ -165,6 +166,11 @@
         }
 
         async function executeDatabaseSeeding() {
+            if (!window.KaghanDB || !window.KaghanDB.getCurrentUser || !window.KaghanDB.getCurrentUser()) {
+                alert('Admin sign-in via /admin/ is required before populating the database.');
+                log('Blocked: Admin session required.', 'error');
+                return;
+            }
             const btn = document.getElementById("btn-seed-all");
             const statStatus = document.getElementById("stat-status");
             btn.disabled = true;

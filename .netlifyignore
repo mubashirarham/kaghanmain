@@ -1,0 +1,14 @@
+node_modules/
+.git/
+.github/
+.vscode/
+.netlify/
+.agent/
+.agents/
+scripts/
+skills-lock.json
+*.dwg
+zameen listing/
+tests/
+.env*
+*.log

@@ -6,13 +6,16 @@
     const DEFAULT_VIEW = [33.7001, 73.1810];
 
     function formatShortPrice(price) {
+        if (window.KaghanSharedUI && window.KaghanSharedUI.formatShortPrice) {
+            return window.KaghanSharedUI.formatShortPrice(price);
+        }
         if (window.KaghanSharedUI && window.KaghanSharedUI.formatPrice) {
             return window.KaghanSharedUI.formatPrice(price);
         }
-        if (!price || isNaN(price)) return 'Call for Price';
-        if (price >= 10000000) return 'PKR ' + (price / 10000000).toFixed(2).replace(/\.00$/, '') + ' Cr';
-        if (price >= 100000) return 'PKR ' + (price / 100000).toFixed(1).replace(/\.0$/, '') + ' Lac';
-        return 'PKR ' + Number(price).toLocaleString();
+        if (!price || isNaN(price)) return 'On Req.';
+        if (price >= 10000000) return (price / 10000000).toFixed(2).replace(/\.00$/, '') + ' Cr';
+        if (price >= 100000) return (price / 100000).toFixed(1).replace(/\.0$/, '') + ' Lac';
+        return Number(price).toLocaleString();
     }
 
     function escapeHtml(str) {
@@ -36,32 +39,33 @@
         style.textContent = `
             .kp-plot-pin-icon { background: transparent; border: none; }
             .kp-pin-pill {
-                display: inline-flex; align-items: center; gap: 4px;
-                padding: 4px 10px; border-radius: 999px;
-                font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 800;
-                color: #fff; border: 2px solid #fff; white-space: nowrap;
-                box-shadow: 0 6px 18px rgba(0,0,0,0.55);
-                transition: transform 0.18s ease;
+                display: inline-flex; align-items: center; gap: 5px;
+                padding: 4px 9px; border-radius: 999px;
+                font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;
+                font-size: 10.5px; font-weight: 700;
+                color: #fff; border: 1.5px solid rgba(255,255,255,0.9); white-space: nowrap;
+                box-shadow: 0 8px 20px rgba(10,13,18,0.55);
+                transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s ease;
             }
-            .kp-pin-pill:hover { transform: scale(1.08); }
+            .kp-pin-pill:hover, .kp-pin-pill.kp-pin-active { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(15,118,110,0.4), 0 10px 24px rgba(10,13,18,0.7); }
             .kp-pin-pointer {
-                width: 10px; height: 10px; transform: rotate(45deg);
-                margin: -5px auto 0; border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+                width: 9px; height: 9px; transform: rotate(45deg);
+                margin: -5px auto 0; border-right: 1.5px solid rgba(255,255,255,0.9); border-bottom: 1.5px solid rgba(255,255,255,0.9);
             }
             .kp-pin-pulse { animation: kpPinPulse 2s infinite; }
             @keyframes kpPinPulse {
-                0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8), 0 6px 18px rgba(0,0,0,0.55); }
-                70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0), 0 6px 18px rgba(0,0,0,0.55); }
-                100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 6px 18px rgba(0,0,0,0.55); }
+                0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.85), 0 8px 20px rgba(10,13,18,0.55); }
+                70% { box-shadow: 0 0 0 14px rgba(15, 118, 110, 0), 0 8px 20px rgba(10,13,18,0.55); }
+                100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0), 0 8px 20px rgba(10,13,18,0.55); }
             }
             .kp-map-popup .leaflet-popup-content-wrapper {
-                background: #0f172a; color: #f8fafc;
-                border: 1.5px solid rgba(16, 185, 129, 0.6);
+                background: #0A0D12; color: #f8fafc;
+                border: 1px solid rgba(15, 118, 110, 0.65);
                 border-radius: 14px; padding: 0; overflow: hidden;
-                box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+                box-shadow: 0 22px 44px rgba(0,0,0,0.65);
             }
             .kp-map-popup .leaflet-popup-content { margin: 0; padding: 12px 14px; }
-            .kp-map-popup .leaflet-popup-tip { background: #0f172a; }
+            .kp-map-popup .leaflet-popup-tip { background: #0A0D12; }
             .kp-map-fullscreen {
                 position: fixed !important;
                 inset: 0 !important;
@@ -69,7 +73,7 @@
                 border-radius: 0 !important;
                 display: flex !important;
                 flex-direction: column !important;
-                background: #0f172a !important;
+                background: #0A0D12 !important;
             }
             .kp-map-fullscreen .kp-map-viewport {
                 flex: 1 1 auto !important;
@@ -80,7 +84,7 @@
     }
 
     const instances = new Map();
-    const DEFAULT_CAD_BOUNDS = [[33.68077, 73.16434], [33.71609, 73.20630]];
+    const DEFAULT_CAD_BOUNDS = [[33.68003, 73.16301], [33.71602, 73.21013]];
 
     function normalizeAssetUrl(u) {
         const s = String(u || '').trim();
@@ -112,7 +116,7 @@
         const fsCad = (siteSettings && siteSettings.cadOverlay) || {};
         let manifest = null;
         try {
-            const res = await fetch('/assets/cad-tiles/margalla-enclave/manifest.json?v=2');
+            const res = await fetch('/assets/cad-tiles/margalla-enclave/manifest.json?v=3');
             if (res.ok) manifest = await res.json();
         } catch (e) {}
 
@@ -122,6 +126,14 @@
                 ? manifest.overlayBounds
                 : DEFAULT_CAD_BOUNDS);
 
+        const pickManifestOrFs = (fsVal, mfVal) => {
+            if (!fsVal) return mfVal || '';
+            if (mfVal && String(fsVal).includes('/assets/cad-tiles/margalla-enclave/') && String(fsVal).includes('?v=2')) {
+                return mfVal;
+            }
+            return fsVal;
+        };
+
         return {
             pdfUrl: normalizeAssetUrl(fsCad.pdfUrl || (manifest && manifest.pdfUrl) || ''),
             deepZoomUrl: normalizeAssetUrl(fsCad.deepZoomUrl || (manifest && manifest.deepZoomUrl) || ''),
@@ -130,10 +142,10 @@
             tileSize: fsCad.tileSize || (manifest && manifest.tileSize) || 512,
             maxZoom: typeof fsCad.maxZoom === 'number' ? fsCad.maxZoom : ((manifest && typeof manifest.maxZoom === 'number') ? manifest.maxZoom : 4),
             maxDisplayZoom: typeof fsCad.maxDisplayZoom === 'number' ? fsCad.maxDisplayZoom : ((manifest && typeof manifest.maxDisplayZoom === 'number') ? manifest.maxDisplayZoom : 6),
-            tileUrl: normalizeAssetUrl(fsCad.tileUrl || (manifest && manifest.tileUrl) || ''),
+            tileUrl: normalizeAssetUrl(pickManifestOrFs(fsCad.tileUrl, manifest && manifest.tileUrl)),
             geoMinZoom: typeof fsCad.geoMinZoom === 'number' ? fsCad.geoMinZoom : ((manifest && typeof manifest.geoMinZoom === 'number') ? manifest.geoMinZoom : 12),
             geoMaxNativeZoom: typeof fsCad.geoMaxNativeZoom === 'number' ? fsCad.geoMaxNativeZoom : ((manifest && typeof manifest.geoMaxNativeZoom === 'number') ? manifest.geoMaxNativeZoom : 18),
-            imageUrl: normalizeAssetUrl(fsCad.imageUrl || (manifest && manifest.overlayImageUrl) || ''),
+            imageUrl: normalizeAssetUrl(pickManifestOrFs(fsCad.imageUrl, manifest && manifest.overlayImageUrl)),
             bounds,
             tms: !!fsCad.tms,
             alignment: normalizeAlignment(fsCad.alignment, bounds)
@@ -311,89 +323,95 @@
             : (singleProp ? singleProp.title : '');
 
         root.innerHTML = `
-            <div id="${uid}-shell" class="bg-white rounded-2xl border-2 border-slate-300 shadow-md overflow-hidden">
-                <div class="bg-slate-900 text-white px-3.5 py-2.5 border-b-2 border-emerald-600/80 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-                    <div class="flex flex-wrap items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-700">
-                        <button type="button" id="${uid}-btn-pinned" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-map-pin"></i>
+            <div id="${uid}-shell" class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+                <div class="bg-[#0A0D12] text-white px-3.5 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                    <div class="flex flex-wrap items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+                        <button type="button" id="${uid}-btn-pinned" class="px-3 py-1.5 rounded-lg font-bold bg-[#0F766E] text-white flex items-center gap-1.5 transition-all cursor-pointer">
+                            <i class="fa-solid fa-map-pin" aria-hidden="true"></i>
                             <span>Pinned Plot Map</span>
                         </button>
-                        <button type="button" id="${uid}-btn-cad" class="hidden px-3 py-1.5 rounded-lg font-bold text-emerald-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-compass-drafting"></i>
-                            <span>HD CAD Master Plan (16K)</span>
+                        <button type="button" id="${uid}-btn-cad" class="hidden px-3 py-1.5 rounded-lg font-bold text-emerald-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5 transition-all cursor-pointer">
+                            <i class="fa-solid fa-compass-drafting" aria-hidden="true"></i>
+                            <span>16K CAD Master Plan</span>
                         </button>
-                        <button type="button" id="${uid}-btn-emap" class="${activeEmapUrl ? '' : 'hidden'} px-3 py-1.5 rounded-lg font-bold text-amber-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-layer-group"></i>
+                        <button type="button" id="${uid}-btn-emap" class="${activeEmapUrl ? '' : 'hidden'} px-3 py-1.5 rounded-lg font-bold text-amber-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5 transition-all cursor-pointer">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
                             <span>Live Emap CAD</span>
                         </button>
                     </div>
 
                     <div id="${uid}-pinned-controls" class="flex flex-wrap items-center gap-2">
-                        <label id="${uid}-cad-slider-wrap" class="hidden flex items-center gap-2 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] text-slate-200">
+                        <label id="${uid}-cad-slider-wrap" class="hidden flex items-center gap-2 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10 text-[11px] text-slate-200">
                             <span class="font-semibold text-slate-300">CAD Overlay</span>
-                            <input type="range" id="${uid}-opacity" min="0" max="100" value="78" class="w-16 sm:w-20 accent-emerald-500 cursor-pointer">
-                            <span id="${uid}-opacity-val" class="font-mono text-emerald-400 w-7 text-right">78%</span>
+                            <input type="range" id="${uid}-opacity" min="0" max="100" value="78" aria-label="CAD Overlay Opacity" class="w-16 sm:w-20 accent-emerald-500 cursor-pointer">
+                            <span id="${uid}-opacity-val" class="font-mono-num text-emerald-400 w-8 text-right">78%</span>
                         </label>
 
-                        <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-700">
-                            <button type="button" id="${uid}-layer-sat" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-800 text-emerald-400">Satellite</button>
-                            <button type="button" id="${uid}-layer-str" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white">Street</button>
+                        <div class="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10">
+                            <button type="button" id="${uid}-layer-sat" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0F766E] text-white cursor-pointer">Satellite</button>
+                            <button type="button" id="${uid}-layer-str" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer">Street</button>
                         </div>
 
-                        <a id="${uid}-cad-pdf-pinned" href="#" download class="hidden px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] flex items-center gap-1.5 transition-colors shadow-xs">
-                            <i class="fa-solid fa-file-pdf"></i>
+                        <a id="${uid}-cad-pdf-pinned" href="#" download class="hidden px-2.5 py-1.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors shadow-xs">
+                            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
                             <span class="hidden sm:inline">Download CAD PDF</span>
                             <span class="sm:hidden">CAD PDF</span>
                         </a>
 
-                        <button type="button" id="${uid}-btn-fs" title="Fullscreen Map" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-[11px] flex items-center gap-1 transition-colors">
-                            <i class="fa-solid fa-expand"></i>
+                        <button type="button" id="${uid}-btn-fs" title="Fullscreen Map" aria-label="Fullscreen Map" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-expand" aria-hidden="true"></i>
                         </button>
 
-                        <a id="${uid}-gps-link" href="https://www.google.com/maps/dir/?api=1&destination=${navCoords[0]},${navCoords[1]}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 border border-slate-700 text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors">
-                            <i class="fa-solid fa-location-arrow text-emerald-400"></i>
+                        <a id="${uid}-gps-link" href="https://www.google.com/maps/dir/?api=1&destination=${navCoords[0]},${navCoords[1]}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#0F766E] border border-white/10 text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-location-arrow text-emerald-400" aria-hidden="true"></i>
                             <span class="hidden sm:inline">Directions</span>
                         </a>
                     </div>
 
                     <div id="${uid}-cad-controls" class="hidden flex flex-wrap items-center gap-2">
-                        <button type="button" id="${uid}-cad-fit" title="Fit Full CAD Sheet" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors">
-                            <i class="fa-solid fa-arrows-to-dot text-emerald-400"></i> Fit Sheet
+                        <button type="button" id="${uid}-cad-fit" title="Reset View &amp; Fit Full CAD Sheet" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-arrows-to-dot text-emerald-400" aria-hidden="true"></i> Reset View
                         </button>
-                        <a id="${uid}-cad-pdf-btn" href="#" download class="hidden px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] flex items-center gap-1.5 transition-colors shadow-xs">
-                            <i class="fa-solid fa-file-arrow-down"></i> Download Vector CAD (PDF)
+                        <a id="${uid}-cad-pdf-btn" href="#" download class="hidden px-3 py-1.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors shadow-xs">
+                            <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Download Vector PDF
                         </a>
-                        <button type="button" id="${uid}-btn-fs-cad" title="Toggle Fullscreen" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-[11px] flex items-center gap-1 transition-colors">
-                            <i class="fa-solid fa-expand"></i> Fullscreen
+                        <button type="button" id="${uid}-btn-fs-cad" title="Toggle Fullscreen" aria-label="Toggle Fullscreen CAD Viewer" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-expand" aria-hidden="true"></i> Fullscreen
                         </button>
                     </div>
 
                     <div id="${uid}-emap-controls" class="hidden flex items-center gap-2">
-                        <button type="button" id="${uid}-btn-fs-emap" title="Toggle Fullscreen" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-[11px] flex items-center gap-1 transition-colors">
-                            <i class="fa-solid fa-expand"></i> Fullscreen
+                        <button type="button" id="${uid}-btn-fs-emap" title="Toggle Fullscreen" aria-label="Toggle Fullscreen Emap" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-expand" aria-hidden="true"></i> Fullscreen
                         </button>
-                        <a id="${uid}-emap-ext" href="${escapeHtml(activeEmapUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 border border-slate-700 text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors">
-                            <i class="fa-solid fa-up-right-from-square text-amber-400"></i> Open Emap
+                        <a id="${uid}-emap-ext" href="${escapeHtml(activeEmapUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#0F766E] border border-white/10 text-white font-bold text-[11px] flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-up-right-from-square text-amber-400" aria-hidden="true"></i> Open Emap
                         </a>
                     </div>
                 </div>
 
-                <div class="kp-map-viewport relative bg-slate-950" style="height: ${height};">
+                <div class="kp-map-viewport relative bg-[#0A0D12]" style="height: ${height};" data-lenis-prevent>
                     <div id="${uid}-leaflet" class="w-full h-full" style="z-index: 10;"></div>
 
-                    <div id="${uid}-cad-wrap" class="hidden absolute inset-0 z-20 bg-white">
-                        <div id="${uid}-cad-leaflet" class="w-full h-full bg-white"></div>
-                        <div class="pointer-events-none absolute bottom-3 left-3 z-[400] bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-bold px-3 py-1.5 rounded-lg border border-slate-700 shadow-lg flex items-center gap-1.5">
-                            <i class="fa-solid fa-magnifying-glass-plus text-emerald-400"></i>
-                            <span>Scroll or pinch to zoom down to exact plot numbers &amp; street dimensions</span>
+                    <div id="${uid}-cad-wrap" class="hidden absolute inset-0 z-20 bg-[#0A0D12]" data-lenis-prevent>
+                        <div id="${uid}-cad-leaflet" class="w-full h-full bg-[#0A0D12]"></div>
+                        <div class="pointer-events-none absolute top-3 right-3 z-[400] bg-[#0A0D12]/90 backdrop-blur-md text-white text-[10px] font-semibold px-3 py-2 rounded-xl border border-white/15 shadow-xl flex flex-wrap items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Residential</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span>Commercial</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Parks &amp; Green</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Ballot 1&ndash;3 Sectors</span>
+                        </div>
+                        <div class="pointer-events-none absolute bottom-3 left-3 z-[400] bg-[#0A0D12]/90 backdrop-blur-xs text-white text-[10px] font-bold px-3 py-1.5 rounded-lg border border-white/15 shadow-lg flex items-center gap-1.5">
+                            <i class="fa-solid fa-magnifying-glass-plus text-emerald-400" aria-hidden="true"></i>
+                            <span>Pinch or scroll to inspect 16K plot dimensions (scroll-isolated canvas)</span>
                         </div>
                     </div>
 
-                    <div id="${uid}-emap-wrap" class="hidden absolute inset-0 z-20 bg-slate-950">
+                    <div id="${uid}-emap-wrap" class="hidden absolute inset-0 z-20 bg-[#0A0D12]" data-lenis-prevent>
                         ${plotBadgeText ? `
                             <div class="absolute top-3 left-14 right-14 z-30 flex items-center justify-center pointer-events-none">
-                                <div class="pointer-events-auto inline-flex items-center gap-2 bg-slate-900/90 backdrop-blur-md text-white px-3.5 py-1.5 rounded-xl border border-emerald-500/50 shadow-xl text-xs font-bold">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+                                <div class="pointer-events-auto inline-flex items-center gap-2 bg-[#0A0D12]/90 backdrop-blur-md text-white px-3.5 py-1.5 rounded-xl border border-emerald-500/50 shadow-xl text-xs font-bold font-mono-num">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                                     <span>${escapeHtml(plotBadgeText)}</span>
                                 </div>
                             </div>
@@ -402,7 +420,7 @@
                     </div>
                 </div>
 
-                <div id="${uid}-plot-strip" class="${mode === 'single' ? 'hidden' : ''} bg-slate-50 border-t-2 border-slate-200 px-3.5 py-2.5 flex items-center gap-2 overflow-x-auto text-[11px]"></div>
+                <div id="${uid}-plot-strip" class="${(mode === 'single' || options.hideStrip) ? 'hidden' : ''} bg-slate-50 border-t border-slate-200 px-3.5 py-2.5 flex items-center gap-2 overflow-x-auto text-[11px]"></div>
             </div>
         `;
 
@@ -480,21 +498,22 @@
                 boundsPoints.push(coords);
 
                 const isComm = (p.type || '').toLowerCase().includes('comm') || (p.category || '').toLowerCase().includes('comm');
-                const bg = isComm ? '#d97706' : '#059669';
-                const label = p.plotNumber || p.title.slice(0, 18);
+                const bg = isComm ? '#D97706' : '#0F766E';
+                const shortNum = p.plotNumber || p.title.slice(0, 14);
+                const shortPr = formatShortPrice(p.price);
+                const pillText = (mode === 'multi' && shortPr && shortPr !== 'On Req.') ? `${shortNum} • ${shortPr}` : shortNum;
                 const pulseCls = mode === 'single' ? 'kp-pin-pulse' : '';
 
                 const icon = L.divIcon({
                     className: 'kp-plot-pin-icon',
                     html: `<div style="display:flex; flex-direction:column; align-items:center;">
-                        <span class="kp-pin-pill ${pulseCls}" style="background:${bg};">
-                            <i class="fa-solid fa-location-dot" style="font-size:10px;"></i>
-                            <span>${escapeHtml(label)}</span>
+                        <span class="kp-pin-pill ${pulseCls}" data-kp-pin="${escapeHtml(p.id || String(idx))}" style="background:${bg};">
+                            <span>${escapeHtml(pillText)}</span>
                         </span>
                         <div class="kp-pin-pointer" style="background:${bg};"></div>
                     </div>`,
-                    iconSize: [120, 36],
-                    iconAnchor: [60, 34]
+                    iconSize: [148, 36],
+                    iconAnchor: [74, 34]
                 });
 
                 if (mode === 'single') {
@@ -509,12 +528,15 @@
 
                 const marker = L.marker(coords, { icon }).addTo(markersGroup);
                 marker.bindPopup(buildPopup(p, coords), { className: 'kp-map-popup', maxWidth: 265 });
-                markerIndex.set(p.id || String(idx), { marker, coords });
+                marker.on('click', () => {
+                    if (typeof options.onSelectPlot === 'function') options.onSelectPlot(p);
+                });
+                markerIndex.set(p.id || String(idx), { marker, coords, prop: p });
 
                 stripItems.push({
                     key: p.id || String(idx),
-                    label,
-                    price: formatShortPrice(p.price),
+                    label: shortNum,
+                    price: shortPr,
                     isComm
                 });
 
@@ -766,7 +788,22 @@
             invalidateSize: () => { map.invalidateSize(); if (cadMap) cadMap.invalidateSize(); },
             switchToCad: () => { if (btnCad) btnCad.click(); },
             switchToEmap: () => btnEmap.click(),
-            switchToPinned: () => btnPinned.click()
+            switchToPinned: () => btnPinned.click(),
+            highlightPlot: (id) => {
+                document.querySelectorAll(`[data-kp-pin]`).forEach(el => {
+                    el.classList.toggle('kp-pin-active', el.getAttribute('data-kp-pin') === String(id));
+                    el.classList.toggle('kp-pin-pulse', el.getAttribute('data-kp-pin') === String(id));
+                });
+            },
+            flyToPlot: (id, openPop = false) => {
+                const entry = markerIndex.get(String(id));
+                if (!entry) return false;
+                if (btnPinned) btnPinned.click();
+                map.flyTo(entry.coords, 17, { duration: 0.65 });
+                api.highlightPlot(id);
+                if (openPop) setTimeout(() => entry.marker.openPopup(), 680);
+                return true;
+            }
         };
         instances.set(containerId, api);
         return api;
@@ -774,9 +811,11 @@
 
     window.KaghanPlotMap = {
         create,
+        getInstance: (id) => instances.get(id) || null,
         getPlotCoords,
         loadCadConfig,
         createAlignedCadLayer,
-        normalizeAlignment
+        normalizeAlignment,
+        injectStyles: injectStylesOnce
     };
 })();

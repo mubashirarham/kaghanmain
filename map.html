@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title id="page-title">Islamabad Interactive Society Plot Maps | DHA Margalla, Bahria Enclave, Park View City &amp; Margalla Orchards | Kaghan Properties</title>
+    <meta id="page-desc" name="description" content="Explore 37,000+ clickable CAD plots across DHA Margalla Enclave, Bahria Enclave, Park View City, and Margalla Orchards on an interactive vector GIS map with exact dimensions, blueprints, 2014–2025 satellite history, and live plots for sale.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0B7A52">
+    <link rel="canonical" href="https://kaghanproperties.com/map">
+
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+
+    <!-- Preload multi-society map catalog -->
+    <link rel="preload" href="assets/maps/maps.json" as="fetch" crossorigin>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- MapLibre GL JS v4.7.1 (GPU-accelerated vector plots, zero API lock-in) -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script src="assets/js/db.js?v=cache2"></script>
+    <script src="assets/js/shared.js?v=maxui1"></script>
+    <script src="assets/js/full-map.js?v=vec8"></script>
+
+    <style>
+        :root {
+            --kp-emerald: #0B7A52;
+            --kp-emerald-dark: #085F40;
+            --kp-emerald-soft: #E8F5EE;
+            --kp-ink: #0F172A;
+            --kp-surface: #FFFFFF;
+            --kp-muted: #F1F5F9;
+        }
+        html, body {
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            background: #E8ECEA;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        #kp-vector-map {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            z-index: 1;
+            background: #E8ECEA;
+        }
+        .maplibregl-ctrl-attrib {
+            font-size: 10px !important;
+            background: rgba(255, 255, 255, 0.85) !important;
+            backdrop-filter: blur(6px);
+            border-radius: 999px !important;
+            margin: 0 8px 8px 0 !important;
+            padding: 1px 8px !important;
+        }
+        .kp-shadow-float {
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12), 0 1px 4px rgba(15, 23, 42, 0.08);
+        }
+        .kp-shadow-card {
+            box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Vertical range slider (Map opacity & Satellite Wayback year) */
+        .kp-vslider-track {
+            width: 28px;
+            height: 126px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .kp-vslider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 118px;
+            height: 5px;
+            transform: rotate(-90deg);
+            background: #CBD5E1;
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+        }
+        .kp-vslider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 3px solid var(--kp-emerald);
+            box-shadow: 0 2px 6px rgba(11, 122, 82, 0.35);
+            cursor: grab;
+        }
+        .kp-vslider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 3px solid var(--kp-emerald);
+            box-shadow: 0 2px 6px rgba(11, 122, 82, 0.35);
+            cursor: grab;
+        }
+
+        /* Price pin pill rendered via MapLibre HTML Marker */
+        .kp-price-pin {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #0B7A52;
+            color: #FFFFFF;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            border: 1.5px solid #FFFFFF;
+            box-shadow: 0 4px 14px rgba(8, 95, 64, 0.42);
+            cursor: pointer;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+        }
+        .kp-price-pin:hover,
+        .kp-price-pin.is-active {
+            transform: scale(1.1);
+            background: #064E3B;
+            z-index: 40;
+        }
+        .kp-price-pin-cluster {
+            background: #047857;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Horizontal scrollbars clean */
+        .kp-no-scrollbar::-webkit-scrollbar { height: 4px; width: 5px; }
+        .kp-no-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+        .kp-no-scrollbar::-webkit-scrollbar-track { background: transparent; }
+
+        /* Land history thumbnail tile */
+        .kp-hist-card {
+            flex: 0 0 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .kp-hist-thumb {
+            position: relative;
+            width: 78px;
+            height: 78px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1E293B;
+            border: 2px solid transparent;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+        .kp-hist-card:hover .kp-hist-thumb { transform: translateY(-2px); border-color: #94A3B8; }
+        .kp-hist-card.is-active .kp-hist-thumb { border-color: var(--kp-emerald); box-shadow: 0 0 0 2px rgba(11, 122, 82, 0.25); }
+
+        /* Satellite/Street switcher visual square */
+        .kp-basemap-btn {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.24);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .kp-basemap-btn:hover { transform: scale(1.04); }
+        .kp-basemap-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .kp-basemap-label {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 3px 0;
+            text-align: center;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #FFFFFF;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.15));
+        }
+
+        /* Crosshair cursor during measurement */
+        .kp-measuring .maplibregl-canvas { cursor: crosshair !important; }
+
+        /* Hide native browser search clear button (we render our own crisp x button) */
+        input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+        /* Mobile bottom sheet transitions & clean control positioning */
+        @media (max-width: 767px) {
+            #kp-inspector-layer { z-index: 45 !important; top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important; }
+            #kp-plot-card {
+                position: fixed !important;
+                left: 8px !important;
+                right: 8px !important;
+                bottom: 8px !important;
+                top: auto !important;
+                width: auto !important;
+                max-height: 62dvh !important;
+                padding: 14px !important;
+                border-radius: 22px !important;
+            }
+            #kp-dims-modal {
+                position: fixed !important;
+                inset: 10px !important;
+                width: auto !important;
+                max-height: calc(100dvh - 20px) !important;
+                z-index: 80 !important;
+            }
+            body.kp-plot-open #kp-mapkey-dock { opacity: 0; pointer-events: none; }
+            body.kp-plot-open #kp-right-dock { bottom: 452px !important; }
+            body.kp-plot-open #kp-zoom-stack { display: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-900 select-none">
+
+    <!-- FULLSCREEN 100dvh MAPLIBRE GL CANVAS -->
+    <main id="main-content" class="relative w-screen h-dvh overflow-hidden">
+        <div id="kp-vector-map" aria-label="DHA Margalla Enclave Interactive Vector Plot Map"></div>
+
+        <!-- LOADING PILL (Disappears automatically once 9,700+ plots mount) -->
+        <div id="kp-boot-loader" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl px-5 py-3 kp-shadow-card flex items-center gap-3 text-xs font-bold text-slate-800">
+            <span class="w-4 h-4 rounded-full border-2 border-emerald-700 border-t-transparent animate-spin"></span>
+            <span id="kp-boot-loader-text">Loading 9,700+ vector plots…</span>
+        </div>
+
+        <!-- SLIDE-DOWN SITE NAVIGATION BAR (Toggled by Hamburger Icon) -->
+        <div id="kp-site-nav" role="navigation" aria-label="Site Menu" class="hidden fixed top-0 left-0 right-0 z-[90] bg-white/98 backdrop-blur-md border-b border-slate-200 kp-shadow-card px-4 sm:px-8 py-3">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <a href="index.html" class="flex items-center gap-2.5">
+                    <span class="p-1 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
+                        <img src="assets/images/logo.png" alt="Kaghan Properties" class="h-7 w-auto object-contain">
+                    </span>
+                    <div class="leading-none">
+                        <div class="text-sm font-extrabold font-display text-slate-900">Kaghan Properties</div>
+                        <div class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mt-0.5">Islamabad GIS Map</div>
+                    </div>
+                </a>
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-700">
+                    <a href="index.html" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">Home</a>
+                    <a href="projects.html" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">Listings</a>
+                    <a href="calculator.html" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">Calculator</a>
+                    <a href="compare.html" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">Compare</a>
+                    <a href="contact.html" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">Contact</a>
+                    <a href="admin/index.html" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors">Admin</a>
+                    <div class="flex items-center gap-1 pl-2 border-l border-slate-200">
+                        <select id="fm-currency" aria-label="Currency" class="bg-slate-100 text-slate-800 text-[11px] font-mono-num font-bold rounded-lg px-2 py-1.5 cursor-pointer focus:outline-none">
+                            <option value="PKR">PKR</option>
+                            <option value="USD">USD</option>
+                            <option value="AED">AED</option>
+                        </select>
+                    </div>
+                    <button id="kp-nav-close" type="button" aria-label="Close menu" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer ml-1">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. TOP-CENTER FLOATING COMMAND BAR (Matches Reference Aesthetic) -->
+        <header id="kp-command-bar" class="fixed top-3 left-3 right-3 z-40 flex flex-col md:flex-row items-center justify-center gap-2 pointer-events-none">
+            <!-- Primary White Pill: Menu + Society + Search + Block Filter -->
+            <div class="pointer-events-auto relative w-full max-w-[710px] bg-white rounded-2xl border border-slate-200/90 kp-shadow-float flex items-center h-12 px-1.5 gap-1">
+                <button id="kp-menu-btn" type="button" aria-label="Show site menu" title="Site Menu" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+
+                <!-- Society Selector (Desktop inside pill) -->
+                <div class="hidden sm:flex items-center gap-1.5 pl-1 pr-2 border-r border-slate-200 shrink-0">
+                    <i class="fa-solid fa-location-dot text-[#0B7A52] text-xs"></i>
+                    <select id="fm-society-select" aria-label="Select Society" class="text-[13px] font-extrabold text-slate-900 bg-transparent py-1 pr-1 max-w-[195px] truncate cursor-pointer focus:outline-none">
+                        <option value="margalla-enclave">DHA Margalla Enclave</option>
+                        <option value="bahria-enclave">Bahria Enclave</option>
+                        <option value="park-view-city">Park View City</option>
+                        <option value="margalla-orchards">Margalla Orchards</option>
+                    </select>
+                </div>
+
+                <!-- Instant Plot / Street / Landmark Search -->
+                <div class="relative flex-1 flex items-center min-w-0 px-1.5">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0" aria-hidden="true"></i>
+                    <input id="fm-search-input" type="search" autocomplete="off" placeholder="Plot, e.g. 15 or 63/15, street, park…" class="w-full text-[13px] font-medium text-slate-900 placeholder-slate-400 bg-transparent py-1.5 focus:outline-none">
+                    <button id="fm-search-clear" type="button" aria-label="Clear search" class="hidden w-6 h-6 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Block Filter Dropdown -->
+                <div class="shrink-0 pl-1">
+                    <select id="fm-block-select" aria-label="Filter by Block" class="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs font-bold cursor-pointer focus:outline-none transition-colors max-w-[125px] sm:max-w-[155px]">
+                        <option value="all">All blocks</option>
+                    </select>
+                </div>
+
+                <!-- Live Search Autocomplete Dropdown (Anchored cleanly to pill) -->
+                <div id="fm-search-results" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] bg-white rounded-2xl border border-slate-200 kp-shadow-card max-h-[340px] overflow-y-auto divide-y divide-slate-100 z-50 kp-no-scrollbar"></div>
+            </div>
+
+            <!-- Second Row on Mobile / Adjacent Pill on Desktop: Society Chip (Mobile) + For Sale Toggle -->
+            <div class="pointer-events-auto w-full md:w-auto max-w-[710px] flex items-center justify-between md:justify-start gap-2">
+                <!-- Mobile Society Switcher -->
+                <div class="sm:hidden flex items-center gap-1.5 h-9 px-2.5 rounded-xl bg-white border border-slate-200 kp-shadow-float text-xs font-extrabold text-slate-900">
+                    <i class="fa-solid fa-location-dot text-[#0B7A52] text-[11px] shrink-0"></i>
+                    <select id="fm-mob-society-select" aria-label="Select Society" class="bg-transparent text-xs font-extrabold text-slate-900 max-w-[170px] truncate cursor-pointer focus:outline-none">
+                        <option value="margalla-enclave">DHA Margalla Enclave</option>
+                        <option value="bahria-enclave">Bahria Enclave</option>
+                        <option value="park-view-city">Park View City</option>
+                        <option value="margalla-orchards">Margalla Orchards</option>
+                    </select>
+                </div>
+
+                <!-- For Sale Toggle Pill -->
+                <button id="fm-forsale-toggle" type="button" aria-pressed="false" class="h-9 md:h-12 px-3.5 rounded-xl md:rounded-2xl bg-white hover:bg-emerald-50 border border-slate-200 kp-shadow-float flex items-center gap-2 text-[13px] font-extrabold text-slate-900 cursor-pointer transition-all shrink-0">
+                    <i id="fm-forsale-icon" class="fa-solid fa-tag text-[#0B7A52] text-xs"></i>
+                    <span>For sale</span>
+                    <span id="fm-forsale-count" class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#0B7A52] text-white text-[11px] font-extrabold inline-flex items-center justify-center font-mono-num">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. LEFT FLOATING PLOT INSPECTOR CARD + SIDE-BY-SIDE DIMENSIONS BLUEPRINT MODAL -->
+        <aside id="kp-inspector-layer" class="pointer-events-none fixed top-[74px] left-3 z-30 flex items-start gap-3">
+            <!-- Primary Plot Card (Desktop: 354px floating left card; Mobile: Bottom Sheet) -->
+            <section id="kp-plot-card" class="hidden pointer-events-auto w-[354px] max-h-[calc(100dvh-146px)] overflow-y-auto bg-white rounded-[20px] border border-slate-200/90 kp-shadow-card p-4 space-y-2.5 kp-no-scrollbar">
+                <!-- Mobile Sheet Drag Handle -->
+                <div class="md:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mb-1"></div>
+
+                <!-- Card Header -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h1 id="pc-title" class="text-[19px] font-extrabold font-display text-slate-900 tracking-tight truncate">Plot No. 15</h1>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="pc-price-badge" class="hidden text-sm font-extrabold text-[#0B7A52] font-mono-num whitespace-nowrap">PKR 25 Lac</span>
+                        <button id="pc-close-btn" type="button" aria-label="Close plot details" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer transition-colors">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Metric Tile Grid (Exact Souq al'Ard Information Hierarchy) -->
+                <div class="grid grid-cols-2 gap-1.5">
+                    <div class="bg-slate-100/90 rounded-xl px-3 py-2">
+                        <div class="text-[10.5px] font-medium text-slate-500">Street</div>
+                        <div id="pc-street" class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 truncate">—</div>
+                    </div>
+                    <div class="bg-slate-100/90 rounded-xl px-3 py-2">
+                        <div class="text-[10.5px] font-medium text-slate-500">Block</div>
+                        <div id="pc-block" class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 truncate">—</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                    <div class="bg-slate-100/90 rounded-xl px-2.5 py-2">
+                        <div class="text-[10.5px] font-medium text-slate-500">Size</div>
+                        <div id="pc-size" class="text-[13px] font-extrabold text-slate-900 mt-0.5 truncate">—</div>
+                    </div>
+                    <div class="bg-slate-100/90 rounded-xl px-2.5 py-2">
+                        <div class="text-[10.5px] font-medium text-slate-500">Area</div>
+                        <div id="pc-area" class="text-[13px] font-extrabold text-slate-900 mt-0.5 truncate">—</div>
+                    </div>
+                    <div class="bg-slate-100/90 rounded-xl px-2.5 py-2">
+                        <div class="text-[10.5px] font-medium text-slate-500">Dimensions</div>
+                        <div id="pc-dims" class="text-[12.5px] font-extrabold text-slate-900 mt-0.5 truncate">—</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5">
+                    <div class="bg-slate-100/90 rounded-xl px-3 py-2">
+                        <div class="text-[10.5px] font-medium text-slate-500">Type</div>
+                        <div id="pc-type" class="text-[13px] font-extrabold text-slate-900 mt-0.5 truncate">Residential</div>
+                    </div>
+                    <div class="bg-slate-100/90 rounded-xl px-3 py-2">
+                        <div class="text-[10.5px] font-medium text-slate-500">Category</div>
+                        <div id="pc-category" class="text-[13px] font-extrabold text-slate-900 mt-0.5 truncate">General</div>
+                    </div>
+                </div>
+
+                <!-- Exact Copyable GPS Coordinates Strip -->
+                <div class="bg-slate-100/90 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-medium text-slate-500">Exact GPS Coordinates</div>
+                        <div id="pc-coords" class="text-[11.5px] font-extrabold font-mono-num text-slate-900 truncate">—</div>
+                    </div>
+                    <button id="pc-copy-coords" type="button" title="Copy exact GPS coordinates" class="px-2 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[10.5px] font-bold text-slate-700 hover:text-[#0B7A52] shrink-0 cursor-pointer transition-colors">
+                        <i class="fa-regular fa-copy mr-1"></i>Copy
+                    </button>
+                </div>
+
+                <!-- Emerald Dimensions Blueprint Trigger -->
+                <button id="pc-dims-btn" type="button" class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-[#E8F5EE] hover:bg-[#DCF0E5] border border-[#0B7A52]/20 text-left cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-white border border-[#0B7A52]/15 flex items-center justify-center shrink-0">
+                            <svg width="16" height="22" viewBox="0 0 16 22" fill="none" aria-hidden="true">
+                                <rect x="1.5" y="1.5" width="13" height="19" rx="1.5" stroke="#0B7A52" stroke-width="1.8" fill="#E8F5EE"/>
+                            </svg>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-[13px] font-extrabold text-[#0B7A52] leading-tight">Dimensions</div>
+                            <div id="pc-dims-sub" class="text-[11.5px] font-semibold text-slate-600 mt-0.5 truncate">25′ × 45′ · 125 sq yd</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[#0B7A52] text-xs shrink-0"></i>
+                </button>
+
+                <!-- Listed For Sale Conversion Bar (Auto-shown when plot matches a Firestore listing) -->
+                <div id="pc-sale-actions" class="hidden grid grid-cols-3 gap-1.5">
+                    <a id="pc-view-details" href="projects.html" class="py-2.5 px-2 rounded-xl bg-[#0B7A52] hover:bg-[#085F40] text-white text-xs font-extrabold text-center transition-colors truncate">
+                        View details
+                    </a>
+                    <a id="pc-call-btn" href="tel:+923000000000" class="py-2.5 px-2 rounded-xl bg-[#E8F5EE] hover:bg-[#DCF0E5] text-[#0B7A52] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-phone text-[11px]"></i>
+                        <span>Call</span>
+                    </a>
+                    <a id="pc-wa-btn" href="contact.html" target="_blank" rel="noopener" class="py-2.5 px-2 rounded-xl bg-[#E8F5EE] hover:bg-[#DCF0E5] text-[#0B7A52] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>WhatsApp</span>
+                    </a>
+                </div>
+
+                <!-- Non-listed Plot Quick Inquiry CTA -->
+                <div id="pc-inquire-row" class="hidden">
+                    <a id="pc-inquire-wa" href="contact.html" target="_blank" rel="noopener" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
+                        <span>Ask Kaghan Desk About This Plot</span>
+                    </a>
+                </div>
+
+                <!-- Bottom Row: Land History Toggle + Share / Directions / Save Icons -->
+                <div class="flex items-center gap-1.5 pt-0.5">
+                    <button id="pc-history-btn" type="button" aria-expanded="false" class="flex-1 h-10 px-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors min-w-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div id="pc-hist-mini" class="w-7 h-7 rounded-lg bg-slate-800 overflow-hidden relative shrink-0 border border-slate-300">
+                                <img id="pc-hist-mini-img" src="" alt="" class="w-full h-full object-cover opacity-90">
+                                <svg id="pc-hist-mini-svg" viewBox="0 0 100 100" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                            </div>
+                            <div class="min-w-0 leading-tight">
+                                <div class="text-[12px] font-extrabold text-slate-900 truncate">Land history</div>
+                                <div class="text-[10.5px] font-semibold text-slate-500">2014–2025</div>
+                            </div>
+                        </div>
+                        <i id="pc-history-chev" class="fa-solid fa-chevron-down text-slate-500 text-[10px] mr-1 transition-transform"></i>
+                    </button>
+
+                    <button id="pc-share-btn" type="button" title="Share this plot link" aria-label="Share this plot" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-arrow-up-from-bracket text-xs"></i>
+                    </button>
+                    <a id="pc-dir-btn" href="#" target="_blank" rel="noopener" title="Directions in Google Maps" aria-label="Directions in Google Maps" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 transition-colors">
+                        <i class="fa-solid fa-diamond-turn-right text-sm"></i>
+                    </a>
+                    <button id="pc-save-btn" type="button" title="Save this plot" aria-label="Save this plot" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+                        <i id="pc-save-icon" class="fa-regular fa-bookmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Expandable 2014–2025 Satellite Land History Filmstrip -->
+                <div id="pc-history-strip-wrap" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
+                    <div class="flex items-center justify-between text-[10.5px] font-semibold text-slate-500">
+                        <span>Tap any snapshot to inspect on map</span>
+                        <span id="pc-history-active-lbl" class="font-bold text-[#0B7A52]">Sep 2025</span>
+                    </div>
+                    <div id="pc-history-strip" class="flex items-start gap-2 overflow-x-auto pb-1 kp-no-scrollbar"></div>
+                </div>
+            </section>
+
+            <!-- Architectural Blueprint Dimensions Modal (Appears cleanly next to Plot Card) -->
+            <section id="kp-dims-modal" role="dialog" aria-label="Approximate Plot Dimensions" class="hidden pointer-events-auto w-[430px] max-h-[calc(100dvh-100px)] overflow-y-auto bg-white rounded-[22px] border border-slate-200 kp-shadow-card p-5 space-y-4 kp-no-scrollbar">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h2 class="text-[18px] font-extrabold font-display text-slate-900 leading-tight">Approximate dimensions</h2>
+                        <p id="dm-subtitle" class="text-[12px] font-medium text-slate-500 mt-0.5 truncate">Plot 15 · Street-63 (35' Wide) · J-2/1 (ME-1) · 5 Marla</p>
+                    </div>
+                    <button id="dm-close-btn" type="button" aria-label="Close dimensions" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+
+                <!-- Scaled Vector Architectural SVG Canvas (Front Street Bottom, Neighbors, Compass, Scale Bar) -->
+                <div class="rounded-2xl border border-slate-200/90 bg-white overflow-hidden">
+                    <svg id="dm-svg" viewBox="0 0 420 345" class="w-full h-auto block"></svg>
+                </div>
+
+                <!-- Legend & Orientation Caption -->
+                <div class="space-y-1 text-[11.5px] text-slate-500">
+                    <div class="flex items-center gap-1.5 font-semibold text-slate-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#0B7A52] inline-block"></span>
+                        <span>corner point</span>
+                        <span id="dm-corner-badge" class="hidden ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Corner Plot</span>
+                    </div>
+                    <p id="dm-facing-note" class="leading-snug">Left and right as seen from the front street, facing the plot.</p>
+                </div>
+
+                <!-- 3 Summary Area Tiles -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-slate-100/90 rounded-xl px-3 py-2.5">
+                        <div class="text-[10.5px] font-medium text-slate-500">Plan size</div>
+                        <div id="dm-plan-size" class="text-[13px] font-extrabold text-slate-900 mt-0.5 font-mono-num">25 × 45 ft</div>
+                    </div>
+                    <div class="bg-slate-100/90 rounded-xl px-3 py-2.5">
+                        <div class="text-[10.5px] font-medium text-slate-500">Plan area</div>
+                        <div id="dm-plan-area" class="text-[13px] font-extrabold text-slate-900 mt-0.5 font-mono-num">125 sq yd</div>
+                    </div>
+                    <div class="bg-[#E8F5EE] border border-[#0B7A52]/20 rounded-xl px-3 py-2.5">
+                        <div class="text-[10.5px] font-medium text-[#0B7A52]">Approx. area</div>
+                        <div id="dm-approx-area" class="text-[13px] font-extrabold text-[#0B7A52] mt-0.5 font-mono-num">125 sq yd</div>
+                    </div>
+                </div>
+
+                <!-- Sides Breakdown Table -->
+                <div class="space-y-1.5">
+                    <div class="text-[13px] font-extrabold text-slate-900">Sides</div>
+                    <div id="dm-sides-list" class="divide-y divide-slate-100 border-t border-slate-100 text-[12.5px]"></div>
+                </div>
+
+                <!-- Area Units Table -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[13px] font-extrabold text-slate-900">Area</span>
+                        <button id="dm-marla-toggle" type="button" class="text-[11px] font-bold text-[#0B7A52] hover:underline font-mono-num cursor-pointer">225 sq ft / Marla</button>
+                    </div>
+                    <div id="dm-area-table" class="divide-y divide-slate-100 border-t border-slate-100 text-[12px]"></div>
+                </div>
+
+                <!-- Export & Share Actions -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button id="dm-save-img" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-download text-slate-600"></i>
+                        <span>Save as image</span>
+                    </button>
+                    <a id="dm-share-wa" href="#" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-[#0B7A52] hover:bg-[#085F40] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>Share on WhatsApp</span>
+                    </a>
+                </div>
+            </section>
+        </aside>
+
+        <!-- ACTIVE MEASUREMENT HUD BANNER (Shown Only When Distance / Area Tool Active) -->
+        <div id="kp-measure-hud" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-slate-950/95 text-white border border-emerald-500/40 rounded-2xl px-4 py-2.5 kp-shadow-card backdrop-blur-md flex flex-wrap items-center gap-3 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="measure-mode-label" class="font-bold text-emerald-300">Distance Ruler: Click points on map</span>
+            </div>
+            <div id="measure-readout" class="font-mono-num font-extrabold text-amber-400">0 ft (0 m)</div>
+            <div class="flex items-center gap-1.5">
+                <button id="measure-undo-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold cursor-pointer">Undo</button>
+                <button id="measure-clear-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold cursor-pointer">Clear</button>
+                <button id="measure-done-btn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0B7A52] hover:bg-[#085F40] text-[11px] font-bold cursor-pointer">Done</button>
+            </div>
+        </div>
+
+        <!-- 3. BOTTOM-LEFT FLOATING MAP KEY LEGEND & LIVE COORDS -->
+        <div id="kp-mapkey-dock" class="fixed bottom-3 left-3 z-30 flex flex-col items-start gap-2 pointer-events-none transition-opacity">
+            <!-- Expandable Map Key Panel -->
+            <div id="kp-mapkey-panel" class="hidden pointer-events-auto w-[285px] bg-white rounded-2xl border border-slate-200 kp-shadow-card p-3.5 space-y-3 text-[11.5px]">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-slate-900 text-[13px] font-display">Map key</span>
+                    <div class="flex items-center gap-2">
+                        <button id="mk-clear-filter" type="button" class="hidden text-[10.5px] font-bold text-[#0B7A52] hover:underline cursor-pointer">Show all</button>
+                        <button id="mk-close-btn" type="button" aria-label="Collapse map key" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-[11px] font-extrabold text-slate-800 mb-1.5 flex items-center justify-between">
+                        <span>Plots</span>
+                        <span class="text-[10px] font-medium text-slate-400">Tap to highlight</span>
+                    </div>
+                    <div id="mk-plots-grid" class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-slate-700"></div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="text-[11px] font-extrabold text-slate-800 mb-1.5">Land use</div>
+                    <div id="mk-landuse-grid" class="grid grid-cols-2 gap-1.5 text-[11px] font-medium text-slate-600"></div>
+                </div>
+            </div>
+
+            <div class="pointer-events-auto flex items-center gap-2">
+                <button id="kp-mapkey-btn" type="button" aria-expanded="false" class="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 kp-shadow-float text-xs font-extrabold text-slate-900 inline-flex items-center gap-2 cursor-pointer transition-colors">
+                    <span>Map key</span>
+                    <i id="kp-mapkey-chev" class="fa-solid fa-chevron-up text-[10px] text-slate-500 transition-transform"></i>
+                </button>
+                <div id="kp-live-coords" class="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-white/90 backdrop-blur-md border border-slate-200/80 kp-shadow-float text-slate-700 text-[11px] font-mono-num font-bold">
+                    <span>33.69600° N, 73.18200° E</span>
+                    <span class="text-slate-400">Z15</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM-CENTER INFO / ACCURACY DISCLAIMER BUTTON -->
+        <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 hidden sm:block">
+            <button id="kp-info-btn" type="button" title="About this map" aria-label="About this map" class="w-7 h-7 rounded-full bg-white/95 hover:bg-white border border-slate-200 kp-shadow-float text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer transition-colors">
+                <i class="fa-solid fa-info text-[11px]"></i>
+            </button>
+        </div>
+
+        <!-- INFO DISCLAIMER POPOVER -->
+        <div id="kp-info-modal" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 z-50 w-[340px] max-w-[calc(100vw-24px)] bg-white rounded-2xl border border-slate-200 kp-shadow-card p-4 text-xs text-slate-600 space-y-2">
+            <div class="flex items-center justify-between">
+                <span id="info-map-title" class="font-extrabold text-slate-900 font-display text-[13px]">DHA Margalla Enclave Vector Map</span>
+                <button id="kp-info-close" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="info-map-desc" class="leading-relaxed">Interactive georeferenced vector map covering <strong id="info-plot-total" class="text-slate-900">9,727</strong> selectable plots &amp; sectors. Switch seamlessly between DHA Margalla Enclave, Bahria Enclave, Park View City, and Margalla Orchards. Historical satellite imagery powered by Esri World Imagery Wayback (2014–2025).</p>
+            <p class="text-[11px] text-slate-500">Plot positions and dimensions are approximate for planning reference and are not an official survey document. Verify demarcation prior to transfer.</p>
+        </div>
+
+        <!-- 4. BOTTOM-RIGHT CONTROLS STACK: SLIDERS + ZOOM + SATELLITE THUMBNAIL -->
+        <div id="kp-right-dock" class="fixed bottom-3 right-3 z-30 flex flex-col items-end gap-2 pointer-events-none transition-all">
+            <!-- Expandable Sliders & GIS Tools Popover -->
+            <div id="kp-sliders-panel" class="hidden pointer-events-auto bg-white rounded-2xl border border-slate-200 kp-shadow-card p-3 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-xs font-extrabold text-slate-900">Sliders</span>
+                    <button id="sl-close-btn" type="button" aria-label="Collapse sliders" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                </div>
+                <div class="flex items-center justify-center gap-3 px-1">
+                    <!-- Vector Map Opacity -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <span id="sl-opacity-val" class="text-[11px] font-extrabold font-mono-num text-slate-900">100%</span>
+                        <div class="kp-vslider-track">
+                            <input id="sl-opacity" type="range" min="0" max="100" value="100" class="kp-vslider" aria-label="Map overlay opacity">
+                        </div>
+                        <span class="text-[10.5px] font-bold text-slate-500">Map</span>
+                    </div>
+
+                    <!-- Satellite Wayback Year Slider -->
+                    <div id="sl-year-col" class="flex flex-col items-center gap-1.5 pl-3 border-l border-slate-200">
+                        <span id="sl-year-val" class="text-[11px] font-extrabold font-mono-num text-[#0B7A52] whitespace-nowrap">Now</span>
+                        <div class="kp-vslider-track">
+                            <input id="sl-year" type="range" min="0" max="13" value="13" class="kp-vslider" aria-label="Satellite imagery year">
+                        </div>
+                        <span class="text-[10.5px] font-bold text-slate-500">Year</span>
+                    </div>
+                </div>
+
+                <!-- Compact GIS Utility Row -->
+                <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-1.5 text-[10.5px] font-bold">
+                    <button id="tool-ruler-dist" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-ruler text-[#0B7A52]"></i>
+                        <span>Ruler</span>
+                    </button>
+                    <button id="tool-ruler-area" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-draw-polygon text-[#0B7A52]"></i>
+                        <span>Area</span>
+                    </button>
+                    <button id="tool-cad-raster" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-layer-group text-slate-600"></i>
+                        <span>16K CAD</span>
+                    </button>
+                    <button id="tool-saved-plots" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-bookmark text-amber-600"></i>
+                        <span>Saved (<span id="saved-cnt">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sliders Trigger Pill -->
+            <button id="kp-sliders-btn" type="button" aria-expanded="false" class="pointer-events-auto h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 kp-shadow-float text-xs font-extrabold text-slate-900 inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+                <span>Sliders</span>
+                <i id="kp-sliders-chev" class="fa-solid fa-chevron-up text-[10px] text-slate-500 transition-transform"></i>
+            </button>
+
+            <!-- Zoom & Fit Stack -->
+            <div id="kp-zoom-stack" class="pointer-events-auto bg-white rounded-xl border border-slate-200 kp-shadow-float overflow-hidden flex flex-col divide-y divide-slate-200">
+                <button id="tool-zoom-in" type="button" title="Zoom in" aria-label="Zoom in" class="w-10 h-10 hover:bg-slate-100 text-slate-800 font-extrabold text-base flex items-center justify-center cursor-pointer transition-colors">+</button>
+                <button id="tool-zoom-out" type="button" title="Zoom out" aria-label="Zoom out" class="w-10 h-10 hover:bg-slate-100 text-slate-800 font-extrabold text-base flex items-center justify-center cursor-pointer transition-colors">&minus;</button>
+                <button id="tool-fit-society" type="button" title="Reset society view" aria-label="Reset society view" class="w-10 h-9 hover:bg-slate-100 text-slate-600 text-xs flex items-center justify-center cursor-pointer transition-colors">
+                    <i class="fa-solid fa-compress"></i>
+                </button>
+            </div>
+
+            <!-- Satellite / Street Visual Thumbnail Toggle -->
+            <button id="kp-basemap-toggle" type="button" aria-label="Show satellite" title="Toggle Satellite / Street" class="pointer-events-auto kp-basemap-btn">
+                <img id="kp-basemap-thumb" src="https://mt1.google.com/vt/lyrs=y&x=11522&y=6561&z=14" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 fill=%22%23243b2c%22/%3E%3Cpath d=%22M0 54 Q34 42 80 26%22 fill=%22none%22 stroke=%22%23cbd5e1%22 stroke-width=%222.5%22/%3E%3C/svg%3E'" alt="">
+                <span id="kp-basemap-label" class="kp-basemap-label">Satellite</span>
+            </button>
+        </div>
+
+        <!-- SAVED PLOTS POPOVER -->
+        <div id="kp-saved-modal" class="hidden fixed bottom-24 right-4 z-50 w-[300px] max-h-[360px] bg-white rounded-2xl border border-slate-200 kp-shadow-card flex flex-col overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900 font-display">Saved Plots</span>
+                <button id="kp-saved-close" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>
+            </div>
+            <div id="kp-saved-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 p-1.5 text-xs"></div>
+        </div>
+    </main>
+
+    <!-- Hidden mount for shared inquiry modal / toast notifications -->
+    <div id="kp-shared-modals-root"></div>
+</body>
+</html>

@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -27,10 +27,10 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
 
     <script src="assets/js/db.js"></script>
-    <script src="assets/js/shared.js"></script>
-    <script src="assets/js/plot-map.js?v=cadalign1"></script>
+    <script src="assets/js/shared.js?v=maxui1"></script>
+    <script src="assets/js/plot-map.js?v=cadalign2"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+<body class="bg-[#F8FAFC] text-slate-800 flex flex-col min-h-screen">
 
     <div id="site-header"></div>
 
@@ -79,31 +79,42 @@
 
                 <!-- Key Specs Strip -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
-                    <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-300">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
                         <span class="text-slate-500 text-[10px] font-bold uppercase block">Plot / Unit</span>
-                        <span id="spec-plot" class="font-extrabold outfit text-sm text-emerald-700">—</span>
+                        <span id="spec-plot" class="font-extrabold font-mono-num text-sm text-[#0F766E]">—</span>
                     </div>
-                    <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-300">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
                         <span class="text-slate-500 text-[10px] font-bold uppercase block">Size</span>
-                        <span id="spec-size" class="font-extrabold outfit text-sm text-slate-900">—</span>
+                        <span id="spec-size" class="font-extrabold font-mono-num text-sm text-[#0A0D12]">—</span>
                     </div>
-                    <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-300">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
                         <span class="text-slate-500 text-[10px] font-bold uppercase block">Down Payment</span>
-                        <span id="spec-dp" class="font-extrabold outfit text-sm text-slate-900">—</span>
+                        <span id="spec-dp" class="font-extrabold font-mono-num text-sm text-[#0A0D12]">—</span>
                     </div>
-                    <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-300">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
                         <span class="text-slate-500 text-[10px] font-bold uppercase block">Quarterly</span>
-                        <span id="spec-qtr" class="font-extrabold outfit text-sm text-slate-900">—</span>
+                        <span id="spec-qtr" class="font-extrabold font-mono-num text-sm text-[#0A0D12]">—</span>
                     </div>
                 </div>
 
+                <!-- Inline Area Breakdown Card (Pre-filled with Plot Size) -->
+                <div id="property-inline-area-box" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2.5"></div>
+
+                <!-- Interactive Payment Plan Visual Bar -->
+                <div id="property-payment-visual" class="hidden"></div>
+
                 <!-- Pinned Plot Map -->
                 <section id="plot-map-section" class="space-y-2.5 scroll-mt-28">
-                    <div class="flex items-center justify-between pb-2 border-b-2 border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-slate-200">
                         <h2 class="text-lg font-extrabold outfit text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-map-pin text-emerald-600"></i> Pinned Plot Location
                         </h2>
-                        <span id="plot-coords-label" class="text-[11px] font-mono text-slate-500"></span>
+                        <div class="flex items-center gap-2.5">
+                            <span id="plot-coords-label" class="text-[11px] font-mono text-slate-500"></span>
+                            <a id="plot-full-map-link" href="map.html" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold transition-colors">
+                                <i class="fa-solid fa-expand text-[10px]"></i> Open Full GIS Map
+                            </a>
+                        </div>
                     </div>
                     <div id="property-plot-map-root"></div>
                 </section>
@@ -283,7 +294,8 @@
                 plotPill.innerHTML = `<i class="fa-solid fa-map-pin text-[10px]"></i> ${p.plotNumber}`;
                 plotPill.classList.remove('hidden');
             }
-            document.getElementById('detail-cat-pill').innerText = p.category || p.type || 'Listing';
+            const purpLabel = p.purpose === 'rent' ? 'For Rent • ' : '';
+            document.getElementById('detail-cat-pill').innerText = `${purpLabel}${p.propertyType || p.category || p.type || 'Listing'}${p.readyForPossession ? ' • Possession Ready' : ''}`;
 
             const priceStr = fmtPrice(p.price);
             document.getElementById('rail-price').innerText = priceStr;
@@ -291,9 +303,63 @@
             document.getElementById('rail-lumpsum').innerText = p.lumpSumPrice ? `Lump Sum: ${fmtPrice(p.lumpSumPrice)}` : '';
 
             document.getElementById('spec-plot').innerText = p.plotNumber || '—';
-            document.getElementById('spec-size').innerText = p.plotDimensions || (p.sqYards ? `${p.sqYards} Sq Yds` : (p.size ? `${p.size} ${p.sizeUnit || ''}` : '—'));
+            const convArea = window.KaghanSharedUI ? window.KaghanSharedUI.formatListingArea(p) : '';
+            document.getElementById('spec-size').innerText = p.plotDimensions || convArea || (p.sqYards ? `${p.sqYards} Sq Yds` : (p.size ? `${p.size} ${p.sizeUnit || ''}` : '—'));
             document.getElementById('spec-dp').innerText = p.downPaymentAmount ? fmtPrice(p.downPaymentAmount) : (p.installments?.advance ? fmtPrice(p.installments.advance) : '—');
             document.getElementById('spec-qtr').innerText = p.quarterlyAmount ? fmtPrice(p.quarterlyAmount) : (p.installments?.monthly ? fmtPrice(p.installments.monthly) : '—');
+
+            // Populate Inline Area Converter Grid & Payment Breakdown Visual
+            const areaBox = document.getElementById('property-inline-area-box');
+            const sqft = window.KaghanSharedUI ? window.KaghanSharedUI.getListingSqFt(p) : 0;
+            if (areaBox && sqft > 0) {
+                const m = window.KaghanSharedUI.marlaSqFt || 225;
+                const conv = [
+                    ['Marla', (sqft / m).toFixed(2).replace(/\.00$/, '')],
+                    ['Kanal', (sqft / (m * 20)).toFixed(2).replace(/\.00$/, '')],
+                    ['Sq. Yards', Math.round(sqft / 9).toLocaleString('en-US')],
+                    ['Sq. Feet', Math.round(sqft).toLocaleString('en-US')],
+                    ['Sq. Meters', (sqft / 10.76391).toFixed(1)]
+                ];
+                areaBox.classList.remove('hidden');
+                areaBox.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-extrabold text-[#0A0D12] font-display">Exact Plot Measurement Breakdown</span>
+                        <button type="button" onclick="window.KaghanSharedUI.openToolsDock('loan')" class="text-[11px] font-bold text-[#0F766E] hover:underline cursor-pointer">Open Loan &amp; EMI Simulator &rarr;</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center font-mono-num">
+                        ${conv.map(([u, v]) => `<div class="bg-slate-50 border border-slate-200 rounded-xl py-2 px-2"><div class="text-[10px] text-slate-500 uppercase font-bold">${u}</div><div class="text-sm font-extrabold text-[#0A0D12] mt-0.5">${v}</div></div>`).join('')}
+                    </div>
+                `;
+            }
+
+            const payVis = document.getElementById('property-payment-visual');
+            if (payVis && p.price) {
+                const tot = Number(p.price || 0);
+                const dpVal = Number(p.downPaymentAmount || (p.installments && p.installments.advance) || 0);
+                const qtrVal = Number(p.quarterlyAmount || (p.installments && p.installments.monthly) || 0);
+                const dpPct = dpVal > 0 ? Math.min(80, Math.max(10, Math.round((dpVal / tot) * 100))) : 25;
+                const instPct = qtrVal > 0 ? Math.min(80 - dpPct, Math.max(15, Math.round(((qtrVal * 8) / tot) * 100))) : 55;
+                const balPct = Math.max(0, 100 - dpPct - instPct);
+                payVis.classList.remove('hidden');
+                payVis.innerHTML = `
+                    <div class="bg-[#0A0D12] text-white rounded-2xl p-4 sm:p-5 border border-white/10 space-y-3 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold uppercase tracking-wider text-slate-400 text-[11px]">Installment &amp; Possession Split</span>
+                            ${p.lumpSumPrice ? `<span class="font-mono-num font-bold text-amber-400">Cash Lump: ${fmtPrice(p.lumpSumPrice)}</span>` : ''}
+                        </div>
+                        <div class="h-3.5 rounded-full overflow-hidden bg-white/10 flex">
+                            <div style="width:${dpPct}%" class="bg-[#0F766E]"></div>
+                            <div style="width:${instPct}%" class="bg-[#D97706]"></div>
+                            <div style="width:${balPct}%" class="bg-slate-500"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 font-mono-num text-[11px]">
+                            <div><span class="text-slate-400 block">Down Payment (${dpPct}%)</span><strong class="text-white">${dpVal > 0 ? fmtPrice(dpVal) : 'Schedule Base'}</strong></div>
+                            <div><span class="text-slate-400 block">Installments (${instPct}%)</span><strong class="text-amber-400">${qtrVal > 0 ? fmtPrice(qtrVal) + ' / qtr' : 'Flexible Plan'}</strong></div>
+                            <div><span class="text-slate-400 block">On Possession (${balPct}%)</span><strong class="text-slate-200">${fmtPrice(tot * (balPct / 100))}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }
 
             // Contact links strictly from Firestore property agentPhone or siteSettings.contact.phone
             const phone = p.agentPhone || (siteSettings.contact && siteSettings.contact.phone) || '';
@@ -335,17 +401,28 @@
                 selectMedia(0);
             }
 
-            // Specifications
+            // Specifications (including Profolio structured fields when present)
+            const inst = p.installments || {};
             const rows = [
+                ['Purpose & Type', `${p.purpose === 'rent' ? 'For Rent' : 'For Sale'} • ${p.propertyType || p.categoryGroup || 'Plot'}`],
                 ['Plot / Unit', p.plotNumber || '—'],
                 ['Size / Dimensions', p.plotDimensions || (p.sqYards ? `${p.sqYards} Sq Yds` : (p.size ? `${p.size} ${p.sizeUnit || ''}` : '—'))],
                 ['Street / Road', p.plotStreet || p.address || '—'],
                 ['Sector / Area', p.plotSector || p.sector || p.area || '—'],
                 ['Total Price', priceStr],
                 ['Lump Sum', p.lumpSumPrice ? fmtPrice(p.lumpSumPrice) : '—'],
-                ['Down Payment', p.downPaymentAmount ? fmtPrice(p.downPaymentAmount) : '—'],
+                ['Down Payment', (p.downPaymentAmount || inst.advance) ? fmtPrice(p.downPaymentAmount || inst.advance) : '—'],
+                ['Installment Plan', (p.quarterlyAmount || inst.monthly) ? `${fmtPrice(p.quarterlyAmount || inst.monthly)} (${inst.frequency || 'Quarterly'}${inst.count ? ' × ' + inst.count : ''})` : '—'],
                 ['Processing Fee', p.processingFee ? `PKR ${Number(p.processingFee).toLocaleString()}` : '—']
             ];
+            if (p.bedrooms) rows.push(['Bedrooms', p.bedrooms]);
+            if (p.bathrooms) rows.push(['Bathrooms', p.bathrooms]);
+            if (p.ballotingFee || inst.ballotingFee) rows.push(['Balloting Fee', fmtPrice(p.ballotingFee || inst.ballotingFee)]);
+            if (p.possessionFee || inst.possessionFee) rows.push(['Possession Fee', fmtPrice(p.possessionFee || inst.possessionFee)]);
+            if (p.developmentFee || inst.developmentFee) rows.push(['Development Fee', fmtPrice(p.developmentFee || inst.developmentFee)]);
+            if (inst.balloonAmount) rows.push(['Balloon Payment', `${fmtPrice(inst.balloonAmount)}${inst.balloonCount ? ' × ' + inst.balloonCount : ''}`]);
+            if (p.readyForPossession) rows.push(['Possession Status', 'Ready for Possession']);
+
             document.getElementById('property-details-list').innerHTML = rows.map(([k, v]) => `
                 <div class="flex justify-between py-2 border-b border-slate-200">
                     <span class="text-slate-500 font-medium">${k}</span>
@@ -363,13 +440,28 @@
             if (feats.length) {
                 document.getElementById('features-wrap').classList.remove('hidden');
                 document.getElementById('property-features').innerHTML = feats.map(f =>
-                    `<span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 font-semibold">${f}</span>`
+                    `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-900 font-semibold"><i class="fa-solid fa-check text-emerald-600 text-[10px]"></i>${f}</span>`
                 ).join('');
             }
 
             const coords = window.KaghanPlotMap ? window.KaghanPlotMap.getPlotCoords(p) : null;
             if (coords) {
                 document.getElementById('plot-coords-label').innerText = `${coords[0].toFixed(5)}, ${coords[1].toFixed(5)}`;
+            }
+            const fullMapLink = document.getElementById('plot-full-map-link');
+            if (fullMapLink) {
+                const mapParams = new URLSearchParams();
+                if (p.mapSlug) mapParams.set('map', p.mapSlug);
+                if (p.plotSid) mapParams.set('plot', p.plotSid);
+                else if (coords) {
+                    mapParams.set('lat', coords[0].toFixed(6));
+                    mapParams.set('lng', coords[1].toFixed(6));
+                }
+                const qs = mapParams.toString();
+                if (qs) {
+                    fullMapLink.href = `map.html?${qs}`;
+                    fullMapLink.classList.remove('hidden');
+                }
             }
             if (window.KaghanPlotMap) {
                 window.KaghanPlotMap.create('property-plot-map-root', {

@@ -22,9 +22,34 @@ const auth = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth(
 // In-memory + sessionStorage browser cache + instant SSR hydration (window.__KAGHAN_SSR__)
 // Bypassed automatically inside /admin/ so admins always see live Firestore reads & writes.
 const IS_ADMIN_PATH = typeof window !== 'undefined' && window.location && window.location.pathname.toLowerCase().includes('/admin');
-const BROWSER_CACHE_TTL_MS = 120 * 1000; // 2 minutes fresh browser cache for public visitors
+const BROWSER_CACHE_TTL_MS = 300 * 1000; // 5 minutes fresh browser cache for public visitors
 let _siteSettingsCache = null;
 let _siteContentCache = null;
+let _edgeLivePromise = null;
+
+function canUseEdgeLiveApi() {
+    if (IS_ADMIN_PATH || typeof fetch !== 'function' || typeof window === 'undefined' || !window.location) return false;
+    const h = window.location.hostname || '';
+    if (window.location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local')) return false;
+    return true;
+}
+
+// Single 15ms Netlify Durable Edge Cache call (/api/live-data) hydrates settings, projects & properties together
+function fetchEdgeLiveBundle() {
+    if (!canUseEdgeLiveApi()) return Promise.resolve(null);
+    if (_edgeLivePromise) return _edgeLivePromise;
+    _edgeLivePromise = fetch('/api/live-data', { headers: { Accept: 'application/json' } })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+            if (!data || !data.ok) return null;
+            if (data.siteSettings) { _siteSettingsCache = data.siteSettings; writeBrowserCache('siteSettings', data.siteSettings); }
+            if (Array.isArray(data.projects)) writeBrowserCache('projects_pub', data.projects);
+            if (Array.isArray(data.properties)) writeBrowserCache('properties_all', data.properties);
+            return data;
+        })
+        .catch(() => null);
+    return _edgeLivePromise;
+}
 
 function readSsrHydration(key) {
     if (IS_ADMIN_PATH || typeof window === 'undefined' || !window.__KAGHAN_SSR__) return null;
@@ -80,6 +105,16 @@ function triggerNetlifyRevalidate(tags = ['kaghan-ssr']) {
 function getSubcollectionRef(subcollectionName) {
     if (!db) return null;
     return db.collection('kaghan_properties').doc('main').collection(subcollectionName);
+}
+
+function assertAdminSession(actionName = 'write') {
+    const user = (typeof window !== 'undefined' && window.KaghanDB && typeof window.KaghanDB.getCurrentUser === 'function')
+        ? window.KaghanDB.getCurrentUser()
+        : null;
+    if (!user || !user.email) {
+        throw new Error(`Admin authentication required to perform ${actionName}.`);
+    }
+    return user;
 }
 
 // Media Helpers
@@ -215,6 +250,8 @@ window.KaghanDB = {
             if (ssrVal) { _siteSettingsCache = ssrVal; writeBrowserCache('siteSettings', ssrVal); return ssrVal; }
             const cached = readBrowserCache('siteSettings');
             if (cached) { _siteSettingsCache = cached; return cached; }
+            const edge = await fetchEdgeLiveBundle();
+            if (edge && edge.siteSettings) { _siteSettingsCache = edge.siteSettings; return _siteSettingsCache; }
         }
         if (!db) return {};
         try {
@@ -230,6 +267,7 @@ window.KaghanDB = {
     },
 
     saveSiteSettings: async (settings) => {
+        assertAdminSession('saveSiteSettings');
         if (!db) throw new Error("Firestore SDK not initialized");
         const payload = {
             ...settings,
@@ -266,6 +304,7 @@ window.KaghanDB = {
     },
 
     saveSiteContent: async (content) => {
+        assertAdminSession('saveSiteContent');
         if (!db) throw new Error("Firestore SDK not initialized");
         const payload = {
             ...content,
@@ -284,6 +323,7 @@ window.KaghanDB = {
     },
 
     setMaintenanceMode: async (enabled, config = {}) => {
+        assertAdminSession('setMaintenanceMode');
         const settings = await window.KaghanDB.getSiteSettings(true);
         const updatedUnder = {
             ...(settings.underConstruction || {}),
@@ -341,6 +381,10 @@ window.KaghanDB = {
                 list = readBrowserCache('projects_pub');
             }
         }
+        if (!list && onlyPublished && !IS_ADMIN_PATH) {
+            const edge = await fetchEdgeLiveBundle();
+            if (edge && Array.isArray(edge.projects)) list = edge.projects;
+        }
         if (!list) {
             if (!db) return [];
             try {
@@ -370,6 +414,7 @@ window.KaghanDB = {
     },
 
     saveProject: async (project) => {
+        assertAdminSession('saveProject');
         if (!db) throw new Error("Firestore SDK not initialized");
         const now = new Date().toISOString();
         const slug = project.slug || (project.name || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `proj_${Date.now()}`;
@@ -388,6 +433,7 @@ window.KaghanDB = {
     },
 
     deleteProject: async (id) => {
+        assertAdminSession('deleteProject');
         if (!db) throw new Error("Firestore SDK not initialized");
         await getSubcollectionRef('projects').doc(id).delete();
         triggerNetlifyRevalidate(['kaghan-ssr', 'projects', `project-${id}`]);
@@ -395,6 +441,7 @@ window.KaghanDB = {
     },
 
     assignListingsToProject: async (projectId, selectedListingIds = []) => {
+        assertAdminSession('assignListingsToProject');
         const selectedSet = new Set(selectedListingIds);
         const allProps = await window.KaghanDB.getProperties();
         for (const p of allProps) {
@@ -421,6 +468,10 @@ window.KaghanDB = {
             } else {
                 list = readBrowserCache('properties_all');
             }
+        }
+        if (!list && !IS_ADMIN_PATH) {
+            const edge = await fetchEdgeLiveBundle();
+            if (edge && Array.isArray(edge.properties)) list = edge.properties;
         }
         if (!list) {
             if (!db) return [];
@@ -463,6 +514,7 @@ window.KaghanDB = {
     },
 
     saveProperty: async (property) => {
+        assertAdminSession('saveProperty');
         if (!db) throw new Error("Firestore SDK not initialized");
         const now = new Date().toISOString();
         const id = property.id || property.slug || `prop_${Date.now()}`;
@@ -482,6 +534,7 @@ window.KaghanDB = {
     },
 
     deleteProperty: async (id) => {
+        assertAdminSession('deleteProperty');
         if (!db) throw new Error("Firestore SDK not initialized");
         await getSubcollectionRef('properties').doc(id).delete();
         triggerNetlifyRevalidate(['kaghan-ssr', 'properties', `property-${id}`]);
@@ -524,18 +577,21 @@ window.KaghanDB = {
     },
 
     updateLeadStatus: async (id, status) => {
+        assertAdminSession('updateLeadStatus');
         if (!db) throw new Error("Firestore SDK not initialized");
         await getSubcollectionRef('leads').doc(id).update({ status, updatedAt: new Date().toISOString() });
         return true;
     },
 
     deleteLead: async (id) => {
+        assertAdminSession('deleteLead');
         if (!db) throw new Error("Firestore SDK not initialized");
         await getSubcollectionRef('leads').doc(id).delete();
         return true;
     },
 
     addLeadNote: async (id, noteText, authorName = "Admin") => {
+        assertAdminSession('addLeadNote');
         if (!db) throw new Error("Firestore SDK not initialized");
         const note = { text: noteText, createdAt: new Date().toISOString(), createdBy: authorName };
         await getSubcollectionRef('leads').doc(id).update({
@@ -575,6 +631,7 @@ window.KaghanDB = {
     },
 
     saveBlogPost: async (post) => {
+        assertAdminSession('saveBlogPost');
         if (!db) throw new Error("Firestore SDK not initialized");
         const now = new Date().toISOString();
         const id = post.id || post.slug || `blog_${Date.now()}`;
@@ -592,6 +649,7 @@ window.KaghanDB = {
     },
 
     deleteBlogPost: async (id) => {
+        assertAdminSession('deleteBlogPost');
         if (!db) throw new Error("Firestore SDK not initialized");
         await getSubcollectionRef('blogPosts').doc(id).delete();
         triggerNetlifyRevalidate(['kaghan-ssr', 'blogs', 'page-blog']);
@@ -680,6 +738,7 @@ window.KaghanDB = {
     },
 
     saveUser: async (user) => {
+        assertAdminSession('saveUser');
         if (!db) throw new Error("Firestore SDK not initialized");
         const now = new Date().toISOString();
         const id = user.id || `user_${Date.now()}`;
@@ -689,8 +748,45 @@ window.KaghanDB = {
     },
 
     deleteUser: async (id) => {
+        assertAdminSession('deleteUser');
         if (!db) throw new Error("Firestore SDK not initialized");
         await getSubcollectionRef('users').doc(id).delete();
+        return true;
+    },
+
+    // ==================== INVOICES & BAYANA RECEIPTS (Admin-only Firestore) ====================
+    getInvoices: async () => {
+        if (!db) return [];
+        try {
+            const snap = await getSubcollectionRef('invoices').get();
+            const list = [];
+            snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+            return list.sort((a, b) => new Date(b.createdAt || b.issueDate || 0) - new Date(a.createdAt || a.issueDate || 0));
+        } catch (e) {
+            console.error("Error getting invoices from Firestore:", e);
+            return [];
+        }
+    },
+
+    saveInvoice: async (invoice) => {
+        assertAdminSession('saveInvoice');
+        if (!db) throw new Error("Firestore SDK not initialized");
+        const now = new Date().toISOString();
+        const id = invoice.id || `inv_${Date.now()}`;
+        const payload = {
+            ...invoice,
+            id,
+            createdAt: invoice.createdAt || now,
+            updatedAt: now
+        };
+        await getSubcollectionRef('invoices').doc(id).set(payload, { merge: true });
+        return { success: true, id, invoice: payload };
+    },
+
+    deleteInvoice: async (id) => {
+        assertAdminSession('deleteInvoice');
+        if (!db) throw new Error("Firestore SDK not initialized");
+        await getSubcollectionRef('invoices').doc(id).delete();
         return true;
     },
 

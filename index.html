@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">Kaghan Properties | Verified Real Estate</title>
-    <meta id="page-desc" name="description" content="Verified plots, projects, and interactive pinned plot maps.">
+    <title id="page-title">Kaghan Properties | Spatial Real Estate &amp; Plot Explorer</title>
+    <meta id="page-desc" name="description" content="Explore verified Islamabad plots, DHA Margalla Enclave 16K CAD master plan, Bahria Enclave, Northern Stays, and live spatial plot maps.">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="theme-color" content="#077943">
+    <meta name="theme-color" content="#0A0D12">
     <link rel="canonical" href="https://kaghanproperties.com/">
 
     <link rel="icon" type="image/png" href="assets/images/logo.png">
@@ -15,7 +15,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -28,205 +28,304 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
 
     <script src="assets/js/db.js"></script>
-    <script src="assets/js/shared.js"></script>
-    <script src="assets/js/plot-map.js?v=cadalign1"></script>
+    <script src="assets/js/shared.js?v=maxui1"></script>
+    <script src="assets/js/plot-map.js?v=cadalign2"></script>
+    <script src="assets/js/spatial-explorer.js?v=maxui1"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+<body class="bg-[#F8FAFC] text-slate-800 flex flex-col min-h-screen">
+
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0A0D12] focus:text-white focus:font-bold">Skip to main content</a>
 
     <div id="site-header"></div>
 
-    <main class="flex-1">
-        <!-- 1. DYNAMIC HERO (Hydrated from Firestore siteContent.hero) -->
-        <section class="relative overflow-hidden py-14 sm:py-20 lg:py-24 px-4 border-b-4 border-emerald-600 bg-slate-950">
+    <main id="main-content" class="flex-1">
+        <!-- 1. ARCHITECTURAL FULL-VIEWPORT HERO WITH 3-WAY INTENT SWITCHER -->
+        <section class="relative overflow-hidden bg-[#0A0D12] text-white border-b border-white/10 py-14 sm:py-20 lg:py-24">
             <div class="absolute inset-0 z-0 pointer-events-none">
-                <video id="hero-bg-video" autoplay loop muted playsinline preload="auto" poster="assets/images/hero.png" class="w-full h-full object-cover">
+                <video id="hero-bg-video" autoplay loop muted playsinline preload="auto" poster="assets/images/hero.png" class="w-full h-full object-cover object-center opacity-100">
                     <source id="hero-video-src" src="assets/video/create_a_hero_animated_bg_for.mp4" type="video/mp4">
-                    <img id="hero-fallback-img" src="assets/images/hero.png" alt="Real Estate" class="w-full h-full object-cover">
+                    <img id="hero-fallback-img" src="assets/images/hero.png" alt="Islamabad Real Estate &amp; DHA Margalla Enclave" class="w-full h-full object-cover object-center">
                 </video>
-                <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/65 to-slate-950/90"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-[#0A0D12]/40 via-[#0A0D12]/20 to-[#0A0D12]/65"></div>
             </div>
 
-            <div class="market-container relative z-10 max-w-5xl mx-auto text-center space-y-7">
-                <div class="space-y-3.5">
-                    <div id="hero-badge-wrap" class="hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border-2 border-emerald-500/60 text-emerald-300 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider backdrop-blur-md shadow-lg">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <div class="maximized-container relative z-10 space-y-6">
+                <div class="max-w-4xl mx-auto text-center space-y-3">
+                    <div id="hero-badge-wrap" class="hidden inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0A0D12]/55 border border-teal-400/50 text-emerald-300 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md shadow-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
                         <span id="hero-badge"></span>
                     </div>
 
-                    <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white outfit tracking-tight leading-[1.08] drop-shadow-md min-h-[1.2em]"></h1>
+                    <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold font-display text-white tracking-tight leading-[1.06] min-h-[1.15em] drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"></h1>
 
-                    <p id="hero-subtitle" class="text-slate-200 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed"></p>
+                    <p id="hero-subtitle" class="text-white/95 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-[0_1px_10px_rgba(0,0,0,0.7)]"></p>
                 </div>
 
-                <!-- Framed Search Card -->
-                <div class="bg-white/95 backdrop-blur-md p-3 sm:p-4 rounded-2xl border-2 border-slate-200 shadow-2xl space-y-3 text-left">
-                    <form action="projects.html" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                        <div class="sm:col-span-5 relative flex items-center bg-slate-50 border-2 border-slate-300 focus-within:border-emerald-600 rounded-xl px-3.5 transition-colors">
-                            <i class="fa-solid fa-magnifying-glass text-emerald-700 text-xs mr-2.5"></i>
-                            <input type="text" name="keyword" placeholder="Search plot #, sector, project, or area..." class="w-full bg-transparent py-3 text-xs sm:text-[13px] font-semibold text-slate-900 placeholder-slate-400 focus:outline-none">
+                <!-- 3-Way Segmented Intent Control -->
+                <div class="max-w-5xl mx-auto space-y-3">
+                    <div class="flex justify-center">
+                        <div class="kp-intent-track w-full sm:w-auto" role="tablist" aria-label="Platform Intent Switcher">
+                            <div id="hero-intent-pill" class="kp-intent-pill" style="transform: translateX(0%);"></div>
+                            <button type="button" role="tab" aria-selected="true" data-intent-idx="0" onclick="switchHeroIntent(0)" class="kp-intent-btn">Buy &amp; Invest Plots</button>
+                            <button type="button" role="tab" aria-selected="false" data-intent-idx="1" onclick="switchHeroIntent(1)" class="kp-intent-btn">Stays &amp; Resorts</button>
+                            <button type="button" role="tab" aria-selected="false" data-intent-idx="2" onclick="switchHeroIntent(2)" class="kp-intent-btn">Build &amp; Manage</button>
                         </div>
-                        <div class="sm:col-span-3">
-                            <select name="type" aria-label="Property Type" class="w-full h-full bg-slate-50 border-2 border-slate-300 focus:border-emerald-600 rounded-xl px-3 py-3 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
-                                <option value="all">All Property Types</option>
-                                <option value="residential_plot">Residential Plots</option>
-                                <option value="commercial_plot">Commercial Plots</option>
-                                <option value="all_homes">Houses &amp; Apartments</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <select name="priceRange" aria-label="Price Range" class="w-full h-full bg-slate-50 border-2 border-slate-300 focus:border-emerald-600 rounded-xl px-3 py-3 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
-                                <option value="all">Any Budget</option>
-                                <option value="0-30000000">Under 3 Cr</option>
-                                <option value="30000000-100000000">3 – 10 Cr</option>
-                                <option value="100000000-999999999">10 Cr+</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <button type="submit" class="w-full h-full bg-emerald-700 hover:bg-emerald-800 border-2 border-emerald-800 text-white font-extrabold text-xs sm:text-[13px] py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-sm">
-                                <i class="fa-solid fa-search text-[11px]"></i>
-                                <span>Search</span>
-                            </button>
-                        </div>
-                    </form>
+                    </div>
 
-                    <!-- Dynamic Quick Project Shortcuts (Hydrated from Firestore Projects) -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-[11px]">
-                        <div id="hero-quick-links" class="flex flex-wrap items-center gap-1.5"></div>
-                        <a href="#plot-map" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-extrabold">
-                            <i class="fa-solid fa-map-pin"></i> Interactive Plot Map &rarr;
+                    <!-- Unified High-Contrast Intent Dock -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-2xl text-[#0A0D12]">
+                        <!-- Panel 0: Buy & Invest Plots (Default) -->
+                        <form id="intent-panel-0" onsubmit="handlePlotIntentSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+                            <div class="sm:col-span-4 relative flex items-center bg-slate-50 border border-slate-300 focus-within:border-teal-700 rounded-xl px-3">
+                                <i class="fa-solid fa-magnifying-glass text-teal-700 mr-2.5" aria-hidden="true"></i>
+                                <input type="text" id="hero-plot-kw" autocomplete="off" placeholder="Plot # (e.g. D-318), Sector, or Area…" class="w-full bg-transparent py-3 font-semibold text-[#0A0D12] placeholder-slate-400 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <select id="hero-plot-project" aria-label="Society or Project" class="w-full h-full bg-slate-50 border border-slate-300 focus:border-teal-700 rounded-xl px-3 py-3 font-bold text-[#0A0D12] cursor-pointer">
+                                    <option value="all">All Societies &amp; Projects</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <select id="hero-plot-type" aria-label="Plot Type or Ballot" class="w-full h-full bg-slate-50 border border-slate-300 focus:border-teal-700 rounded-xl px-3 py-3 font-bold text-[#0A0D12] cursor-pointer">
+                                    <option value="all">All Plot Types</option>
+                                    <option value="residential_plot">Residential Plots</option>
+                                    <option value="commercial_plot">Commercial Plots</option>
+                                    <option value="all_homes">Villas &amp; Apartments</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button type="submit" class="w-full h-full bg-[#D97706] hover:bg-[#B45309] text-white font-extrabold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <span>Find Plots</span>
+                                    <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Panel 1: Stays & Resorts -->
+                        <form id="intent-panel-1" onsubmit="handleStayIntentSubmit(event)" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+                            <div class="sm:col-span-4">
+                                <select id="hero-stay-dest" aria-label="Northern Destination" class="w-full h-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-3 font-bold text-[#0A0D12]">
+                                    <option value="Nathia Gali">Nathia Gali Alpine Stays</option>
+                                    <option value="Kaghan Valley">Kaghan / Naran Valley Resorts</option>
+                                    <option value="Islamabad Serviced">Islamabad Serviced Apartments</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <input type="date" id="hero-stay-date" aria-label="Check-in Date" class="w-full h-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-3 font-semibold font-mono-num text-[#0A0D12]">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <select id="hero-stay-type" aria-label="Stay Property Type" class="w-full h-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-3 font-bold text-[#0A0D12]">
+                                    <option value="Resort Suites & Apartments">Resort Suites &amp; Apartments</option>
+                                    <option value="Luxury Mountain Villas">Luxury Mountain Villas</option>
+                                    <option value="Penthouse & Corporate Stay">Executive &amp; Family Stays</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button type="submit" class="w-full h-full bg-[#0F766E] hover:bg-[#115E59] text-white font-extrabold py-3 px-4 rounded-xl transition-colors cursor-pointer">
+                                    Check Stays
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Panel 2: Build & Manage -->
+                        <div id="intent-panel-2" class="hidden grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-xs">
+                            <div class="md:col-span-7 grid grid-cols-3 gap-2">
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                    <div class="font-mono-num text-sm font-extrabold text-[#0F766E]">8&ndash;12%</div>
+                                    <div class="text-[11px] font-bold text-[#0A0D12]">Annual Asset Yield</div>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                    <div class="font-mono-num text-sm font-extrabold text-[#0A0D12]">A+ / Grey</div>
+                                    <div class="text-[11px] font-bold text-slate-600">Turnkey Construction</div>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                    <div class="font-mono-num text-sm font-extrabold text-amber-700">JV Equity</div>
+                                    <div class="text-[11px] font-bold text-slate-600">Commercial Plazas</div>
+                                </div>
+                            </div>
+                            <div class="md:col-span-5 flex flex-wrap sm:flex-nowrap gap-2">
+                                <button type="button" onclick="window.KaghanSharedUI.openToolsDock('construction')" class="flex-1 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 font-bold text-[#0A0D12] cursor-pointer">
+                                    Estimate Build Cost
+                                </button>
+                                <button type="button" onclick="window.KaghanSharedUI.openInquiryDrawer({ intent: 'Build & Manage / JV', project: 'Asset Management & Turnkey Build' })" class="flex-1 py-3 px-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold cursor-pointer">
+                                    Request ROI Brief
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Quick Project Shortcuts + CAD Trigger -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-2.5 border-t border-slate-200 text-[11px]">
+                            <div id="hero-quick-links" class="flex flex-wrap items-center gap-1.5"></div>
+                            <div class="flex items-center gap-3">
+                                <a href="map.html" class="inline-flex items-center gap-1.5 text-teal-800 hover:text-teal-950 font-extrabold">
+                                    <i class="fa-solid fa-expand" aria-hidden="true"></i> Full-Screen GIS Map
+                                </a>
+                                <button type="button" onclick="jumpToCadWorkbench()" class="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#0A0D12] font-bold cursor-pointer">
+                                    <i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> 16K Sheet
+                                </button>
+                                <a href="#spatial-explorer" class="inline-flex items-center gap-1 text-amber-700 hover:text-amber-900 font-extrabold">
+                                    <span>Spatial Explorer</span>
+                                    <i class="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Trust Stats (Hydrated from Firestore siteContent.heroStats) -->
+                <div id="hero-stats-grid" class="hidden max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 text-left"></div>
+            </div>
+        </section>
+
+        <!-- 2. FLAGSHIP SPLIT-SCREEN SPATIAL PLOT EXPLORER (55% MAP / 45% INVENTORY) -->
+        <section id="spatial-explorer" class="py-10 sm:py-12 bg-white border-b border-slate-200 scroll-mt-24">
+            <span id="plot-map" class="sr-only"></span>
+            <div class="maximized-container space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-[#0F766E]">Spatial Intelligence &amp; 16K CAD Master Plan</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-[#0A0D12] mt-0.5">Split-Screen Plot Explorer</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">Select any plot pin or listing card to inspect exact coordinates, switch Satellite or 16K CAD tiles, convert measurements live, and review payment breakdowns.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                        <a href="map.html" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs">
+                            <i class="fa-solid fa-expand" aria-hidden="true"></i> Full-Screen GIS Map
+                        </a>
+                        <button type="button" onclick="jumpToCadWorkbench()" class="px-3.5 py-2 rounded-xl bg-[#0A0D12] hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-compass-drafting text-emerald-400" aria-hidden="true"></i> 16K CAD Master Plan
+                        </button>
+                        <a href="projects.html?view=split" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-[#0A0D12] flex items-center gap-1.5 transition-colors">
+                            All Listings <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
 
-                <!-- Dynamic Trust Highlights (Hydrated from Firestore siteContent.heroStats) -->
-                <div id="hero-stats-grid" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1 text-left"></div>
+                <div id="home-spatial-explorer-root"></div>
             </div>
         </section>
 
-        <!-- 2. FEATURED PROJECTS (100% from Firestore projects collection) -->
-        <section id="home-projects-section" class="hidden py-12 sm:py-16 bg-white border-b-2 border-slate-300">
-            <div class="market-container space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b-2 border-slate-200">
+        <!-- 3. FEATURED PROJECTS & CONSOLIDATED BALLOT MATRIX (100% Firestore) -->
+        <section id="home-projects-section" class="hidden py-12 bg-[#F8FAFC] border-b border-slate-200 scroll-mt-24">
+            <div class="maximized-container space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-200">
                     <div>
-                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700">Live Developments</span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold outfit text-slate-900 mt-0.5">Featured Projects</h2>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-[#0F766E]">Authorized Societies &amp; Developments</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-[#0A0D12] mt-0.5">Featured Projects</h2>
                     </div>
-                    <a href="projects.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-50 border-2 border-slate-300 hover:border-emerald-600 text-xs font-extrabold text-slate-800 hover:text-emerald-800 transition-colors">
-                        Browse All Listings <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    <a href="projects.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#0F766E] text-xs font-bold text-[#0A0D12] transition-colors">
+                        Browse Inventory <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                     </a>
                 </div>
+
                 <div id="home-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                <!-- Consolidated Single Payment / Ballot Comparison Matrix (from Firestore paymentPlans, zero duplicate banners) -->
+                <div id="home-ballot-matrix" class="hidden bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Official Schedule Matrix</span>
+                            <h3 id="matrix-project-title" class="text-lg font-extrabold font-display text-[#0A0D12]">Consolidated Payment Comparison</h3>
+                        </div>
+                        <div id="matrix-plan-tabs" class="flex flex-wrap gap-1.5 text-xs"></div>
+                    </div>
+                    <div id="matrix-plan-body" class="overflow-x-auto responsive-table-wrapper"></div>
+                </div>
             </div>
         </section>
 
-        <!-- 3. FEATURED LISTINGS (100% from Firestore properties collection) -->
-        <section class="py-12 sm:py-16 bg-slate-50 border-b-2 border-slate-300">
-            <div class="market-container space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-slate-200">
+        <!-- 4. FEATURED LISTINGS GRID (100% Firestore + SSR Hydrated) -->
+        <section class="py-12 bg-white border-b border-slate-200">
+            <div class="maximized-container space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-slate-200">
                     <div>
-                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700">Live Inventory</span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold outfit text-slate-900 mt-0.5">Featured Listings</h2>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-[#0F766E]">Priority Inventory</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-[#0A0D12] mt-0.5">Featured Plots &amp; Listings</h2>
                     </div>
 
                     <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-                        <button type="button" onclick="filterHomeListings('all')" data-hfilter="all" class="home-chip px-4 py-2 rounded-xl font-bold bg-slate-900 border-2 border-slate-900 text-white whitespace-nowrap">All</button>
-                        <button type="button" onclick="filterHomeListings('residential')" data-hfilter="residential" class="home-chip px-4 py-2 rounded-xl font-bold bg-white border-2 border-slate-300 text-slate-700 hover:border-emerald-600 whitespace-nowrap">Residential</button>
-                        <button type="button" onclick="filterHomeListings('commercial')" data-hfilter="commercial" class="home-chip px-4 py-2 rounded-xl font-bold bg-white border-2 border-slate-300 text-slate-700 hover:border-emerald-600 whitespace-nowrap">Commercial</button>
-                        <a href="projects.html" class="px-4 py-2 rounded-xl font-extrabold bg-emerald-50 border-2 border-emerald-300 text-emerald-800 hover:bg-emerald-700 hover:text-white hover:border-emerald-700 transition-colors whitespace-nowrap">View All &rarr;</a>
+                        <button type="button" onclick="filterHomeListings('all')" data-hfilter="all" class="home-chip px-4 py-2 rounded-xl font-bold bg-[#0A0D12] text-white whitespace-nowrap cursor-pointer">All</button>
+                        <button type="button" onclick="filterHomeListings('residential')" data-hfilter="residential" class="home-chip px-4 py-2 rounded-xl font-bold bg-white border border-slate-300 text-slate-700 hover:border-[#0F766E] whitespace-nowrap cursor-pointer">Residential</button>
+                        <button type="button" onclick="filterHomeListings('commercial')" data-hfilter="commercial" class="home-chip px-4 py-2 rounded-xl font-bold bg-white border border-slate-300 text-slate-700 hover:border-[#0F766E] whitespace-nowrap cursor-pointer">Commercial</button>
+                        <a href="projects.html" class="px-4 py-2 rounded-xl font-bold bg-teal-50 border border-teal-600/30 text-teal-800 hover:bg-[#0F766E] hover:text-white transition-colors whitespace-nowrap">View All &rarr;</a>
                     </div>
                 </div>
 
                 <div id="home-listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     <div class="col-span-full py-16 text-center text-slate-400 text-xs">
-                        <i class="fa-solid fa-circle-notch fa-spin text-emerald-600 text-lg mr-2"></i> Loading listings from Firestore...
+                        <i class="fa-solid fa-circle-notch fa-spin text-teal-700 text-lg mr-2" aria-hidden="true"></i> Loading live inventory from Firestore…
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 4. INTERACTIVE PINNED PLOT MAP (100% from Firestore coordinates & mapConfig) -->
-        <section id="plot-map" class="py-12 sm:py-16 bg-white border-b-2 border-slate-300 scroll-mt-24">
-            <div class="market-container space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b-2 border-slate-200">
-                    <div>
-                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700">Interactive Map &amp; 16K CAD Master Plan</span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold outfit text-slate-900 mt-0.5">Pinned Plot Locations &amp; Ultra-HD CAD Map</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Scroll or pinch to zoom all the way down to individual plot numbers on Satellite or the 16K Civil 3D CAD Master Plan, or download the full vector PDF.</p>
-                    </div>
-                    <a href="projects.html?view=map" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-xs font-extrabold text-emerald-800 hover:bg-emerald-700 hover:text-white transition-colors shrink-0">
-                        Full Map Explorer <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </a>
-                </div>
-
-                <div id="home-plot-map-root"></div>
-            </div>
-        </section>
-
-        <!-- 5. DYNAMIC ADVISORY PILLARS (Hydrated from Firestore siteContent.pillars) -->
-        <section id="home-pillars-section" class="hidden py-12 sm:py-16 bg-slate-50 border-b-2 border-slate-300">
-            <div class="market-container space-y-8">
+        <!-- 5. ADVISORY PILLARS (Hydrated from Firestore siteContent.pillars) -->
+        <section id="home-pillars-section" class="hidden py-12 bg-[#F8FAFC] border-b border-slate-200">
+            <div class="maximized-container space-y-8">
                 <div class="text-center max-w-2xl mx-auto space-y-2">
-                    <span id="pillars-eyebrow" class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700"></span>
-                    <h2 id="pillars-title" class="text-2xl sm:text-3xl font-extrabold outfit text-slate-900"></h2>
-                    <p id="pillars-subtitle" class="text-xs sm:text-sm text-slate-500"></p>
+                    <span id="pillars-eyebrow" class="text-[11px] font-bold uppercase tracking-widest text-[#0F766E]"></span>
+                    <h2 id="pillars-title" class="text-2xl sm:text-3xl font-extrabold font-display text-[#0A0D12]"></h2>
+                    <p id="pillars-subtitle" class="text-xs sm:text-sm text-slate-600"></p>
                 </div>
                 <div id="home-pillars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
             </div>
         </section>
 
-        <!-- 6. DYNAMIC SEO GUIDE & FAQ ACCORDION (Hydrated from Firestore siteContent.seoGuide & faqs) -->
-        <section id="home-seo-section" class="hidden py-12 sm:py-16 bg-white border-b-2 border-slate-300">
-            <div class="market-container grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <article id="home-seo-guide-wrap" class="lg:col-span-7 bg-white rounded-2xl border-2 border-slate-300 p-6 sm:p-8 space-y-4 shadow-xs">
-                    <div class="pb-3 border-b-2 border-slate-200">
-                        <span id="seo-eyebrow" class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700"></span>
-                        <h2 id="seo-heading" class="text-xl sm:text-2xl font-extrabold outfit text-slate-900 mt-1"></h2>
+        <!-- 6. MARKET GUIDE & FAQ ACCORDION (Hydrated from Firestore) -->
+        <section id="home-seo-section" class="hidden py-12 bg-white border-b border-slate-200">
+            <div class="maximized-container grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <article id="home-seo-guide-wrap" class="lg:col-span-7 bg-[#F8FAFC] rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-4">
+                    <div class="pb-3 border-b border-slate-200">
+                        <span id="seo-eyebrow" class="text-[11px] font-bold uppercase tracking-widest text-[#0F766E]"></span>
+                        <h2 id="seo-heading" class="text-xl sm:text-2xl font-extrabold font-display text-[#0A0D12] mt-1"></h2>
                     </div>
-                    <div id="seo-body" class="space-y-3 text-xs sm:text-[13px] text-slate-600 leading-relaxed"></div>
+                    <div id="seo-body" class="space-y-3 text-xs sm:text-[13px] text-slate-600 leading-relaxed max-w-[72ch]"></div>
                 </article>
 
                 <div id="home-faq-wrap" class="lg:col-span-5 space-y-3">
-                    <div class="pb-2 border-b-2 border-slate-200">
-                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700">FAQ</span>
-                        <h2 class="text-xl font-extrabold outfit text-slate-900 mt-0.5">Frequently Asked Questions</h2>
+                    <div class="pb-2 border-b border-slate-200">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-[#0F766E]">Knowledge Desk</span>
+                        <h2 class="text-xl font-extrabold font-display text-[#0A0D12] mt-0.5">Frequently Asked Questions</h2>
                     </div>
-                    <div id="home-faq-list" class="space-y-3"></div>
+                    <div id="home-faq-list" class="space-y-2.5"></div>
                 </div>
             </div>
         </section>
 
-        <!-- 7. DIRECT CONSULTATION & CALLBACK (Contact & Options hydrated from Firestore) -->
-        <section class="py-12 sm:py-16 bg-slate-50">
-            <div class="market-container">
-                <div class="bg-slate-900 rounded-3xl border-2 border-emerald-600/80 p-6 sm:p-10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-6 space-y-3 text-white">
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">
-                            <i class="fa-solid fa-headset"></i> Direct Advisory Desk
+        <!-- 7. DIRECT CONSULTATION CONCIERGE BANNER -->
+        <section class="py-12 bg-[#F8FAFC]">
+            <div class="maximized-container">
+                <div class="bg-[#0A0D12] rounded-3xl border border-white/15 p-6 sm:p-10 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-3 text-white">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+                            <i class="fa-solid fa-headset" aria-hidden="true"></i> Priority Concierge Desk
                         </span>
-                        <h2 id="cta-heading" class="text-2xl sm:text-3xl font-extrabold outfit text-white leading-tight">Schedule a Consultation or Site Visit</h2>
-                        <p id="cta-subtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                        <h2 id="cta-heading" class="text-2xl sm:text-3xl font-extrabold font-display text-white leading-tight">Schedule a Consultation or Private Site Visit</h2>
+                        <p id="cta-subtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">Verified Senior Advisor responds within 2–4 business hours with exact CAD maps, transfer status, and official payment breakdown.</p>
                         <div class="flex flex-wrap items-center gap-2.5 pt-2">
-                            <a href="contact.html" class="shared-phone-link px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold flex items-center gap-2 transition-colors">
-                                <i class="fa-solid fa-phone text-emerald-700"></i> <span class="shared-phone-text">Call Advisory</span>
+                            <button type="button" onclick="window.KaghanSharedUI.openInquiryDrawer()" class="px-5 py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Launch 2-Step Booking Form
+                            </button>
+                            <a href="contact.html" target="_blank" rel="noopener" class="shared-wa-link px-4 py-3 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-extrabold flex items-center gap-2 transition-colors">
+                                <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i> Chat on WhatsApp
                             </a>
-                            <a href="contact.html" target="_blank" rel="noopener" class="shared-wa-link px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-2 transition-colors">
-                                <i class="fa-brands fa-whatsapp text-sm"></i> Chat on WhatsApp
+                            <a href="contact.html" class="shared-phone-link px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold font-mono-num flex items-center gap-2 transition-colors">
+                                <i class="fa-solid fa-phone text-emerald-400" aria-hidden="true"></i> <span class="shared-phone-text">Call Desk</span>
                             </a>
                         </div>
                     </div>
 
-                    <div class="lg:col-span-6">
-                        <form onsubmit="handleHomeLead(event)" class="bg-white rounded-2xl border-2 border-slate-300 p-5 space-y-3 text-xs">
-                            <div class="font-extrabold outfit text-base text-slate-900 border-b border-slate-200 pb-2">Request Priority Callback</div>
+                    <div class="lg:col-span-5">
+                        <form onsubmit="handleHomeLead(event)" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-xs">
+                            <div class="font-extrabold font-display text-base text-[#0A0D12] border-b border-slate-200 pb-2">Quick Callback Request</div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                <input type="text" id="home-lead-name" required placeholder="Your Full Name *" class="w-full bg-slate-50 border-2 border-slate-300 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-slate-900 font-medium focus:outline-none">
-                                <input type="tel" id="home-lead-phone" required placeholder="Phone / WhatsApp *" class="w-full bg-slate-50 border-2 border-slate-300 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-slate-900 font-medium focus:outline-none">
+                                <input type="text" id="home-lead-name" required autocomplete="name" placeholder="Full Name *…" class="w-full bg-slate-50 border border-slate-300 focus:border-teal-700 rounded-xl px-3.5 py-2.5 text-[#0A0D12] font-medium">
+                                <input type="tel" id="home-lead-phone" required autocomplete="tel" placeholder="Phone / WhatsApp *…" class="w-full bg-slate-50 border border-slate-300 focus:border-teal-700 rounded-xl px-3.5 py-2.5 text-[#0A0D12] font-mono-num font-medium">
                             </div>
-                            <select id="home-lead-interest" aria-label="Property Interest" class="w-full bg-slate-50 border-2 border-slate-300 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-slate-800 font-semibold focus:outline-none">
+                            <select id="home-lead-interest" aria-label="Property Interest" class="w-full bg-slate-50 border border-slate-300 focus:border-teal-700 rounded-xl px-3.5 py-2.5 text-[#0A0D12] font-semibold">
                                 <option value="General Property Inquiry">General Property Inquiry</option>
                             </select>
-                            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 border-2 border-emerald-800 text-white font-extrabold text-xs transition-colors">
-                                Submit Request
+                            <button type="submit" class="w-full py-3 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white font-extrabold text-xs transition-colors cursor-pointer">
+                                Request Advisor Callback
                             </button>
                             <div id="home-lead-feedback" class="hidden text-center text-xs font-bold p-2 rounded-lg"></div>
                         </form>
@@ -242,10 +341,61 @@
         let homeProjects = [];
         let homeProperties = [];
         let homeSettings = {};
-        let homeMapInstance = null;
+        let spatialExplorer = null;
+        let matrixPlans = [];
 
         function escHtml(s) {
             return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
+
+        function switchHeroIntent(idx) {
+            const pill = document.getElementById('hero-intent-pill');
+            if (pill) pill.style.transform = `translateX(${idx * 100}%)`;
+            document.querySelectorAll('[data-intent-idx]').forEach((b, i) => {
+                b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+            });
+            [0, 1, 2].forEach(i => {
+                const p = document.getElementById(`intent-panel-${i}`);
+                if (p) p.classList.toggle('hidden', i !== idx);
+            });
+        }
+
+        function handlePlotIntentSubmit(e) {
+            e.preventDefault();
+            const kw = document.getElementById('hero-plot-kw')?.value.trim() || '';
+            const proj = document.getElementById('hero-plot-project')?.value || 'all';
+            const type = document.getElementById('hero-plot-type')?.value || 'all';
+            if (spatialExplorer) {
+                const mapFilter = type === 'residential_plot' ? 'residential' : (type === 'commercial_plot' ? 'commercial' : 'all');
+                spatialExplorer.filterBy({ project: proj, type: mapFilter, keyword: kw });
+                document.getElementById('spatial-explorer')?.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                const qp = new URLSearchParams();
+                if (kw) qp.set('keyword', kw);
+                if (proj !== 'all') qp.set('project', proj);
+                if (type !== 'all') qp.set('type', type);
+                window.location.href = `projects.html?${qp.toString()}`;
+            }
+        }
+
+        function handleStayIntentSubmit(e) {
+            e.preventDefault();
+            const dest = document.getElementById('hero-stay-dest')?.value || 'Nathia Gali';
+            const date = document.getElementById('hero-stay-date')?.value || '';
+            const type = document.getElementById('hero-stay-type')?.value || 'Resort Suites';
+            if (window.KaghanSharedUI) {
+                window.KaghanSharedUI.openInquiryDrawer({
+                    intent: 'Stays & Resorts',
+                    project: `${dest} (${type})`,
+                    notes: date ? `Check-in target: ${date}` : `Checking availability for ${dest}`
+                });
+            }
+        }
+
+        function jumpToCadWorkbench() {
+            const el = document.getElementById('spatial-explorer');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            if (spatialExplorer) setTimeout(() => spatialExplorer.switchToCad(), 250);
         }
 
         function getPrimaryPhoto(p) {
@@ -266,9 +416,7 @@
         }
 
         function buildWaLink(msg) {
-            const phone = (homeSettings && homeSettings.contact && homeSettings.contact.phone) || '';
-            const digits = phone.replace(/[^0-9]/g, '');
-            return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}` : 'contact.html';
+            return window.KaghanSharedUI ? window.KaghanSharedUI.getWhatsAppHref(msg) : 'contact.html';
         }
 
         function hydrateSiteContent(content, settings) {
@@ -286,7 +434,7 @@
                 document.getElementById('hero-badge').innerText = hero.badge;
                 document.getElementById('hero-badge-wrap').classList.remove('hidden');
             }
-            document.getElementById('hero-title').innerText = hero.title || siteName || 'Verified Real Estate Listings';
+            document.getElementById('hero-title').innerText = hero.title || siteName || 'Verified Real Estate & Spatial Plot Explorer';
             document.getElementById('hero-subtitle').innerText = hero.subtitle || '';
 
             if (hero.videoUrl) {
@@ -302,13 +450,13 @@
                 const statsEl = document.getElementById('hero-stats-grid');
                 statsEl.classList.remove('hidden');
                 statsEl.innerHTML = c.heroStats.map(st => `
-                    <div class="bg-slate-900/75 backdrop-blur-md border-2 border-white/20 rounded-2xl p-3.5 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-600/25 border border-emerald-400/50 text-emerald-400 flex items-center justify-center shrink-0">
-                            <i class="${escHtml(st.icon || 'fa-solid fa-check')} text-base"></i>
+                    <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-teal-600/25 border border-teal-400/40 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i class="${escHtml(st.icon || 'fa-solid fa-check')} text-base" aria-hidden="true"></i>
                         </div>
-                        <div>
-                            <div class="text-white font-extrabold outfit text-sm leading-tight">${escHtml(st.title)}</div>
-                            <div class="text-[11px] text-slate-300">${escHtml(st.subtitle)}</div>
+                        <div class="min-w-0">
+                            <div class="text-white font-extrabold font-display font-mono-num text-sm leading-tight truncate">${escHtml(st.title)}</div>
+                            <div class="text-[11px] text-slate-300 truncate">${escHtml(st.subtitle)}</div>
                         </div>
                     </div>
                 `).join('');
@@ -316,15 +464,15 @@
 
             if (Array.isArray(c.pillars) && c.pillars.length) {
                 document.getElementById('home-pillars-section').classList.remove('hidden');
-                document.getElementById('pillars-eyebrow').innerText = c.pillarsEyebrow || 'Why Choose Us';
+                document.getElementById('pillars-eyebrow').innerText = c.pillarsEyebrow || 'Advisory Standards';
                 document.getElementById('pillars-title').innerText = c.pillarsTitle || 'Trusted Real Estate Advisory';
                 document.getElementById('pillars-subtitle').innerText = c.pillarsSubtitle || '';
                 document.getElementById('home-pillars-grid').innerHTML = c.pillars.map(pl => `
                     <div class="kp-card rounded-2xl p-5 space-y-3">
-                        <div class="w-11 h-11 rounded-xl bg-emerald-50 border-2 border-emerald-200 text-emerald-700 flex items-center justify-center">
-                            <i class="${escHtml(pl.icon || 'fa-solid fa-shield-halved')} text-lg"></i>
+                        <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center">
+                            <i class="${escHtml(pl.icon || 'fa-solid fa-shield-halved')} text-base" aria-hidden="true"></i>
                         </div>
-                        <h3 class="font-extrabold outfit text-base text-slate-900">${escHtml(pl.title)}</h3>
+                        <h3 class="font-extrabold font-display text-base text-[#0A0D12]">${escHtml(pl.title)}</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">${escHtml(pl.description)}</p>
                     </div>
                 `).join('');
@@ -351,9 +499,9 @@
                 if (hasFaqs) {
                     document.getElementById('home-faq-list').innerHTML = c.faqs.map((f, idx) => `
                         <details class="kp-faq-item" ${idx === 0 ? 'open' : ''}>
-                            <summary class="px-4 py-3.5 flex items-center justify-between gap-3 text-xs sm:text-[13px] font-bold text-slate-900">
+                            <summary class="px-4 py-3.5 flex items-center justify-between gap-3 text-xs sm:text-[13px] font-bold text-[#0A0D12]">
                                 <span>${escHtml(f.question)}</span>
-                                <i class="fa-solid fa-chevron-down kp-faq-chevron text-slate-400 text-[11px] transition-transform"></i>
+                                <i class="fa-solid fa-chevron-down kp-faq-chevron text-slate-400 text-[11px] transition-transform" aria-hidden="true"></i>
                             </summary>
                             <div class="px-4 pb-4 pt-1 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">${escHtml(f.answer)}</div>
                         </details>
@@ -369,62 +517,114 @@
             if (c.cta && c.cta.subtext) document.getElementById('cta-subtext').innerText = c.cta.subtext;
         }
 
+        function renderConsolidatedMatrix() {
+            const box = document.getElementById('home-ballot-matrix');
+            const tabs = document.getElementById('matrix-plan-tabs');
+            const body = document.getElementById('matrix-plan-body');
+            if (!box || !tabs || !body) return;
+
+            matrixPlans = [];
+            homeProjects.forEach(pr => {
+                if (Array.isArray(pr.paymentPlans)) {
+                    pr.paymentPlans.forEach(pl => matrixPlans.push({ project: pr.name, ...pl }));
+                }
+            });
+            if (!matrixPlans.length) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            tabs.innerHTML = matrixPlans.map((pl, idx) => `
+                <button type="button" data-mx-tab="${idx}" onclick="selectMatrixTab(${idx})" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer ${idx === 0 ? 'bg-[#0A0D12] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    ${escHtml(pl.title || pl.project)}
+                </button>
+            `).join('');
+            selectMatrixTab(0);
+        }
+
+        function selectMatrixTab(idx) {
+            const pl = matrixPlans[idx];
+            if (!pl) return;
+            document.querySelectorAll('[data-mx-tab]').forEach((b, i) => {
+                b.className = i === idx
+                    ? 'px-3 py-1.5 rounded-lg font-bold cursor-pointer bg-[#0A0D12] text-white'
+                    : 'px-3 py-1.5 rounded-lg font-bold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+            });
+            document.getElementById('matrix-project-title').innerText = `${pl.project} — ${pl.title || 'Payment Comparison'}`;
+            const cols = Array.isArray(pl.columns) ? pl.columns : [];
+            const rows = Array.isArray(pl.rows) ? pl.rows : [];
+            document.getElementById('matrix-plan-body').innerHTML = `
+                <table class="w-full text-left text-xs min-w-[600px]">
+                    <thead class="bg-[#0A0D12] text-white uppercase text-[11px]">
+                        <tr>${cols.map((c, ci) => `<th class="p-3 ${ci > 0 ? 'text-right font-mono-num' : ''}">${escHtml(c)}</th>`).join('')}</tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 font-medium">
+                        ${rows.map(r => `<tr class="hover:bg-slate-50">${(Array.isArray(r) ? r : []).map((cell, ci) => `<td class="p-3 ${ci === 0 ? 'font-bold text-[#0A0D12]' : 'text-right font-mono-num'}">${escHtml(cell)}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
         function renderHomeProjects() {
             const sec = document.getElementById('home-projects-section');
             const grid = document.getElementById('home-projects-grid');
             const quickLinks = document.getElementById('hero-quick-links');
             const leadSel = document.getElementById('home-lead-interest');
+            const heroProjSel = document.getElementById('hero-plot-project');
 
             if (quickLinks) {
                 quickLinks.innerHTML = homeProjects.slice(0, 5).map(pr =>
-                    `<a href="project-detail.html?slug=${encodeURIComponent(pr.slug || pr.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-300 hover:border-emerald-500 text-slate-700 hover:text-emerald-800 font-bold transition-colors">${escHtml(pr.name)}</a>`
+                    `<a href="project-detail.html?slug=${encodeURIComponent(pr.slug || pr.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 border border-slate-200 hover:border-teal-600 text-slate-700 hover:text-teal-800 font-bold transition-colors">${escHtml(pr.name)}</a>`
                 ).join('');
             }
-
+            if (heroProjSel) {
+                heroProjSel.innerHTML = `<option value="all">All Societies &amp; Projects</option>` +
+                    homeProjects.map(pr => `<option value="${escHtml(pr.id)}">${escHtml(pr.name)}</option>`).join('');
+            }
             if (leadSel) {
-                const opts = homeProjects.map(pr => `<option value="${escHtml(pr.name)}">${escHtml(pr.name)}</option>`).join('');
-                leadSel.innerHTML = opts + `<option value="General Property Inquiry">General Property Inquiry</option>`;
+                leadSel.innerHTML = homeProjects.map(pr => `<option value="${escHtml(pr.name)}">${escHtml(pr.name)}</option>`).join('') +
+                    `<option value="General Property Inquiry">General Property Inquiry</option>`;
             }
 
             if (!grid || !sec) return;
-            if (!homeProjects.length) {
-                sec.classList.add('hidden');
-                return;
-            }
+            if (!homeProjects.length) { sec.classList.add('hidden'); return; }
             sec.classList.remove('hidden');
+
             grid.innerHTML = homeProjects.map(pr => {
                 const count = homeProperties.filter(p => p.projectId === pr.id || (!p.projectId && p.societyId === pr.id)).length;
                 const url = `project-detail.html?slug=${encodeURIComponent(pr.slug || pr.id)}`;
                 return `
                     <a href="${url}" class="kp-card rounded-2xl overflow-hidden flex flex-col group">
-                        <div class="relative h-52 bg-slate-100 overflow-hidden border-b-2 border-slate-200 flex items-center justify-center">
+                        <div class="relative h-52 bg-slate-100 overflow-hidden border-b border-slate-200 flex items-center justify-center">
                             ${pr.coverImage
                                 ? `<img src="${escHtml(pr.coverImage)}" alt="${escHtml(pr.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
-                                : `<i class="fa-solid fa-city text-4xl text-slate-300"></i>`}
-                            <span class="absolute top-3 right-3 bg-white/95 border border-slate-300 text-slate-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">${count} Listing${count === 1 ? '' : 's'}</span>
-                            ${pr.startingPrice ? `<span class="absolute bottom-3 left-3 bg-emerald-700 border border-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow">From ${escHtml(pr.startingPrice)}</span>` : ''}
+                                : `<i class="fa-solid fa-city text-4xl text-slate-300" aria-hidden="true"></i>`}
+                            <span class="absolute top-3 right-3 bg-white/95 border border-slate-200 text-[#0A0D12] font-mono-num text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">${count} Plot${count === 1 ? '' : 's'}</span>
+                            ${pr.startingPrice ? `<span class="absolute bottom-3 left-3 bg-[#0A0D12]/90 border border-white/15 text-white font-mono-num text-[11px] font-bold px-2.5 py-1 rounded-lg shadow">From ${escHtml(pr.startingPrice)}</span>` : ''}
                         </div>
                         <div class="p-4 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <h3 class="font-extrabold outfit text-base text-slate-900 truncate group-hover:text-emerald-700 transition-colors">${escHtml(pr.name)}</h3>
-                                <p class="text-xs text-slate-500 truncate mt-0.5"><i class="fa-solid fa-location-dot text-emerald-600 text-[10px] mr-1"></i>${escHtml([pr.location, pr.city].filter(Boolean).join(', '))}</p>
+                                <h3 class="font-extrabold font-display text-base text-[#0A0D12] truncate group-hover:text-[#0F766E] transition-colors">${escHtml(pr.name)}</h3>
+                                <p class="text-xs text-slate-500 truncate mt-0.5"><i class="fa-solid fa-location-dot text-[#0F766E] text-[10px] mr-1" aria-hidden="true"></i>${escHtml([pr.location, pr.city].filter(Boolean).join(', '))}</p>
                             </div>
-                            <span class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-300 group-hover:bg-emerald-700 group-hover:border-emerald-700 group-hover:text-white text-slate-700 flex items-center justify-center shrink-0 transition-colors">
-                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            <span class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 group-hover:bg-[#0F766E] group-hover:text-white text-[#0A0D12] flex items-center justify-center shrink-0 transition-colors">
+                                <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
                             </span>
                         </div>
                     </a>
                 `;
             }).join('');
+
+            renderConsolidatedMatrix();
         }
 
         function renderUrgencyBadge(p) {
             const u = String((p && (p.urgency || p.badge)) || '').toLowerCase().trim();
             if (u === 'superhot' || u === 'super_hot' || u === 'super hot') {
-                return `<span class="badge-urgency-superhot inline-flex items-center gap-1"><i class="fa-solid fa-fire-flame-curved"></i> Super Hot</span>`;
+                return `<span class="badge-urgency-superhot inline-flex items-center gap-1"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> Super Hot</span>`;
             }
             if (u === 'hot') {
-                return `<span class="badge-urgency-hot inline-flex items-center gap-1"><i class="fa-solid fa-fire"></i> Hot</span>`;
+                return `<span class="badge-urgency-hot inline-flex items-center gap-1"><i class="fa-solid fa-fire" aria-hidden="true"></i> Hot</span>`;
             }
             return '';
         }
@@ -443,8 +643,8 @@
             }
 
             const visible = list.slice(0, 9);
-            if (visible.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 text-xs bg-white rounded-2xl border-2 border-slate-300">No published listings in Firestore yet. Add listings from the Admin Panel.</div>`;
+            if (!visible.length) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 text-xs bg-white rounded-2xl border border-slate-200">No published listings in Firestore yet. Add listings from the Admin Panel.</div>`;
                 return;
             }
 
@@ -454,36 +654,36 @@
                 const badgeHtml = renderUrgencyBadge(p);
                 const isSuper = String((p && (p.urgency || p.badge)) || '').toLowerCase().trim() === 'superhot';
                 const price = window.KaghanSharedUI ? window.KaghanSharedUI.formatPrice(p.price) : `PKR ${Number(p.price || 0).toLocaleString()}`;
-                const sizeText = p.sqYards ? `${p.sqYards} Sq Yds` : (p.size ? `${p.size} ${p.sizeUnit || ''}` : '');
+                const areaTxt = window.KaghanSharedUI ? window.KaghanSharedUI.formatListingArea(p) : (p.sqYards ? `${p.sqYards} Sq Yds` : '');
                 const url = `property.html?slug=${encodeURIComponent(p.slug || p.id)}`;
                 const waUrl = buildWaLink(`Hi, I am interested in ${p.title}${p.plotNumber ? ' (' + p.plotNumber + ')' : ''}`);
-                const loc = [p.plotSector || p.sector || p.area, p.city].filter(Boolean).join(', ');
+                const loc = [p.plotSector || p.sector || p.ballotPhase || p.area, p.city].filter(Boolean).join(', ');
 
                 return `
-                    <article class="kp-card ${isSuper ? 'ring-2 ring-red-500/40' : ''} rounded-2xl overflow-hidden flex flex-col group">
-                        <a href="${url}" class="relative h-52 bg-slate-100 overflow-hidden flex items-center justify-center border-b-2 border-slate-200">
+                    <article class="kp-card ${isSuper ? 'ring-1 ring-red-500/40' : ''} rounded-2xl overflow-hidden flex flex-col group">
+                        <a href="${url}" class="relative h-52 bg-slate-100 overflow-hidden flex items-center justify-center border-b border-slate-200">
                             ${img
                                 ? `<img src="${escHtml(img)}" alt="${escHtml(p.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
-                                : `<i class="fa-solid fa-image text-3xl text-slate-300"></i>`}
+                                : `<i class="fa-solid fa-image text-3xl text-slate-300" aria-hidden="true"></i>`}
                             <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
                                 ${badgeHtml}
-                                ${p.plotNumber ? `<span class="bg-emerald-600 border border-white/40 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-solid fa-map-pin text-[10px]"></i> ${escHtml(p.plotNumber)}</span>` : ''}
+                                ${p.plotNumber ? `<span class="bg-[#0F766E] border border-white/30 text-white font-mono-num text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-solid fa-map-pin text-[10px]" aria-hidden="true"></i> ${escHtml(p.plotNumber)}</span>` : ''}
                             </div>
-                            ${hasVid ? `<span class="absolute top-3 right-3 bg-rose-600 border border-white/40 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-brands fa-youtube"></i> Video</span>` : ''}
-                            ${sizeText ? `<span class="absolute bottom-3 right-3 bg-slate-900/90 border border-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">${escHtml(sizeText)}</span>` : ''}
+                            ${hasVid ? `<span class="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Video</span>` : ''}
+                            ${areaTxt ? `<span class="absolute bottom-3 right-3 bg-[#0A0D12]/90 border border-white/15 text-white font-mono-num text-[11px] font-bold px-2.5 py-1 rounded-lg">${escHtml(areaTxt)}</span>` : ''}
                         </a>
                         <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                                <div class="text-xl font-extrabold outfit text-emerald-800">${escHtml(price)}</div>
-                                <h3 class="font-bold text-sm text-slate-900 line-clamp-1 mt-0.5 group-hover:text-emerald-700 transition-colors">
+                                <div class="text-xl font-extrabold font-display font-mono-num text-[#0F766E]">${escHtml(price)}</div>
+                                <h3 class="font-bold text-sm text-[#0A0D12] line-clamp-1 mt-0.5 group-hover:text-[#0F766E] transition-colors">
                                     <a href="${url}">${escHtml(p.title)}</a>
                                 </h3>
-                                ${loc ? `<div class="text-xs text-slate-500 mt-1 flex items-center gap-1 line-clamp-1"><i class="fa-solid fa-location-dot text-emerald-600 text-[10px]"></i><span>${escHtml(loc)}</span></div>` : ''}
+                                ${loc ? `<div class="text-xs text-slate-500 mt-1 flex items-center gap-1 line-clamp-1"><i class="fa-solid fa-location-dot text-[#0F766E] text-[10px]" aria-hidden="true"></i><span>${escHtml(loc)}</span></div>` : ''}
                             </div>
-                            <div class="pt-3 border-t-2 border-slate-100 flex items-center gap-2">
-                                <a href="${url}" class="flex-1 text-center py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">View Plot &amp; Map</a>
-                                <a href="${waUrl}" ${waUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} aria-label="WhatsApp" class="py-2 px-3.5 rounded-xl bg-emerald-50 border border-emerald-300 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-bold transition-colors flex items-center gap-1">
-                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                                <a href="${url}" class="flex-1 text-center py-2 rounded-xl bg-[#0A0D12] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors">Inspect Plot &amp; Map</a>
+                                <a href="${waUrl}" ${waUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} aria-label="WhatsApp" class="py-2 px-3.5 rounded-xl bg-teal-50 border border-teal-200 hover:bg-[#16A34A] text-teal-800 hover:text-white text-xs font-bold transition-colors flex items-center gap-1">
+                                    <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -496,8 +696,8 @@
             document.querySelectorAll('.home-chip').forEach(btn => {
                 const active = btn.getAttribute('data-hfilter') === type;
                 btn.className = active
-                    ? 'home-chip px-4 py-2 rounded-xl font-bold bg-slate-900 border-2 border-slate-900 text-white whitespace-nowrap'
-                    : 'home-chip px-4 py-2 rounded-xl font-bold bg-white border-2 border-slate-300 text-slate-700 hover:border-emerald-600 whitespace-nowrap';
+                    ? 'home-chip px-4 py-2 rounded-xl font-bold bg-[#0A0D12] text-white whitespace-nowrap cursor-pointer'
+                    : 'home-chip px-4 py-2 rounded-xl font-bold bg-white border border-slate-300 text-slate-700 hover:border-[#0F766E] whitespace-nowrap cursor-pointer';
             });
             renderHomeListings(type);
         }
@@ -514,16 +714,23 @@
                     sourcePage: window.location.href,
                     status: 'new'
                 });
-                fb.className = 'text-center text-xs font-bold p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 block';
-                fb.innerText = 'Request received! Our advisor will contact you shortly.';
+                fb.className = 'text-center text-xs font-bold p-2.5 rounded-xl bg-teal-50 border border-teal-300 text-teal-900 block';
+                fb.innerText = 'Request received! Our advisor will contact you within 2–4 business hours.';
+                if (window.KaghanSharedUI) window.KaghanSharedUI.toast('Request Submitted', 'Senior Advisor notified.', 'success');
                 e.target.reset();
             } catch (err) {
                 fb.className = 'text-center text-xs font-bold p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 block';
-                fb.innerText = 'Could not submit right now. Please try again.';
+                fb.innerText = 'Could not submit right now. Please try WhatsApp Advisory.';
             }
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
+            const heroVid = document.getElementById('hero-bg-video');
+            if (heroVid) {
+                heroVid.muted = true;
+                heroVid.play().catch(() => {});
+            }
+
             const [settings, content, projects, props] = await Promise.all([
                 window.KaghanDB.getSiteSettings(),
                 window.KaghanDB.getSiteContent(),
@@ -538,17 +745,15 @@
             renderHomeProjects();
             renderHomeListings('all');
 
-            if (window.KaghanPlotMap) {
-                homeMapInstance = window.KaghanPlotMap.create('home-plot-map-root', {
-                    mode: 'multi',
+            if (window.KaghanSpatialExplorer) {
+                spatialExplorer = window.KaghanSpatialExplorer.create('home-spatial-explorer-root', {
                     properties: homeProperties,
-                    height: '520px'
+                    projects: homeProjects
                 });
             }
 
             window.addEventListener('marketStateChanged', () => {
                 renderHomeListings('all');
-                if (homeMapInstance) homeMapInstance.updateProperties(homeProperties);
             });
         });
     </script>

@@ -4,6 +4,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { cacheHeaders } from '@netlify/cache';
 import {
     fetchSiteSettings,
     fetchSiteContent,
@@ -13,6 +14,18 @@ import {
 } from '../lib/firestore.mjs';
 
 const templateCache = new Map();
+let mapsCatalogCache = null;
+
+async function loadMapsCatalog() {
+    if (mapsCatalogCache) return mapsCatalogCache;
+    try {
+        const raw = await loadTemplate('assets/maps/maps.json');
+        mapsCatalogCache = JSON.parse(raw);
+    } catch (e) {
+        mapsCatalogCache = { defaultSlug: 'margalla-enclave', societies: [] };
+    }
+    return mapsCatalogCache;
+}
 
 async function loadTemplate(filename) {
     if (templateCache.has(filename)) return templateCache.get(filename);
@@ -101,8 +114,11 @@ function removeHiddenClassById(html, id) {
     return html.replace(re, '$1');
 }
 
-function injectHeadPayload(html, { title, description, ogImage, canonicalUrl, jsonLd, ssrState }) {
+function injectHeadPayload(html, { title, description, ogImage, canonicalUrl, jsonLd, ssrState, preloadUrls = [], injectBaseHref = false }) {
     let out = html;
+    if (injectBaseHref && !/<base\b/i.test(out)) {
+        out = out.replace(/<head([^>]*)>/i, '<head$1>\n    <base href="/">');
+    }
     if (title) {
         out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title id="page-title">${escHtml(title)}</title>`);
     }
@@ -113,7 +129,13 @@ function injectHeadPayload(html, { title, description, ogImage, canonicalUrl, js
         out = out.replace(/<link[^>]*rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escHtml(canonicalUrl)}">`);
     }
 
+    const preloads = (Array.isArray(preloadUrls) ? preloadUrls : [])
+        .filter(Boolean)
+        .map(href => `<link rel="preload" href="${escHtml(href)}" as="fetch" crossorigin>`)
+        .join('\n    ');
+
     const headExtras = [
+        preloads,
         `<meta property="og:type" content="website">`,
         title ? `<meta property="og:title" content="${escHtml(title)}">` : '',
         description ? `<meta property="og:description" content="${escHtml(description)}">` : '',
@@ -168,13 +190,13 @@ function renderListingCardsHtml(list, waDigits) {
                 </a>
                 <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                        <div class="text-xl font-extrabold outfit text-emerald-800">${escHtml(price)}</div>
-                        <h3 class="font-bold text-sm text-slate-900 line-clamp-1 mt-0.5"><a href="${url}">${escHtml(p.title)}</a></h3>
-                        ${loc ? `<div class="text-xs text-slate-500 mt-1 flex items-center gap-1 line-clamp-1"><i class="fa-solid fa-location-dot text-emerald-600 text-[10px]"></i><span>${escHtml(loc)}</span></div>` : ''}
+                        <div class="text-xl font-extrabold font-display font-mono-num text-[#0F766E]">${escHtml(price)}</div>
+                        <h3 class="font-bold text-sm text-[#0A0D12] line-clamp-1 mt-0.5"><a href="${url}">${escHtml(p.title)}</a></h3>
+                        ${loc ? `<div class="text-xs text-slate-500 mt-1 flex items-center gap-1 line-clamp-1"><i class="fa-solid fa-location-dot text-[#0F766E] text-[10px]" aria-hidden="true"></i><span>${escHtml(loc)}</span></div>` : ''}
                     </div>
-                    <div class="pt-3 border-t-2 border-slate-100 flex items-center gap-2">
-                        <a href="${url}" class="flex-1 text-center py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">View Plot &amp; Map</a>
-                        <a href="${waUrl}" ${waDigits ? 'target="_blank" rel="noopener"' : ''} aria-label="WhatsApp" class="py-2 px-3.5 rounded-xl bg-emerald-50 border border-emerald-300 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-bold transition-colors flex items-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                    <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                        <a href="${url}" class="flex-1 text-center py-2 rounded-xl bg-[#0A0D12] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors">Inspect Plot &amp; Map</a>
+                        <a href="${waUrl}" ${waDigits ? 'target="_blank" rel="noopener"' : ''} aria-label="WhatsApp" class="py-2 px-3.5 rounded-xl bg-teal-50 border border-teal-200 hover:bg-[#16A34A] text-teal-800 hover:text-white text-xs font-bold transition-colors flex items-center gap-1"><i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i></a>
                     </div>
                 </div>
             </article>
@@ -270,10 +292,92 @@ async function renderHome(url) {
         ogImage: ogImg,
         canonicalUrl: `${url.origin}/`,
         jsonLd,
+        preloadUrls: ['/assets/maps/maps.json'],
         ssrState: { route: 'home', ts: Date.now(), siteSettings, siteContent, projects, properties }
     });
 
-    return { html, tags: ['kaghan-ssr', 'page-home', 'projects', 'properties', 'site-content', 'site-settings'] };
+    return {
+        html,
+        tags: ['kaghan-ssr', 'page-home', 'projects', 'properties', 'site-content', 'site-settings'],
+        varyQuery: ['project', 'type', 'keyword']
+    };
+}
+
+async function renderMapPage(url, paramSlug) {
+    const [template, catalog, siteSettings, projects, properties] = await Promise.all([
+        loadTemplate('map.html'),
+        loadMapsCatalog(),
+        fetchSiteSettings(),
+        fetchProjects(true),
+        fetchProperties(true)
+    ]);
+
+    const societies = Array.isArray(catalog.societies) ? catalog.societies : [];
+    const reqSlug = String(paramSlug || url.searchParams.get('map') || url.searchParams.get('society') || catalog.defaultSlug || 'margalla-enclave').toLowerCase().trim();
+    const soc = societies.find(s => s.slug === reqSlug) || societies[0] || {
+        slug: 'margalla-enclave',
+        name: 'DHA Margalla Enclave',
+        plots: 9727,
+        badge: '9,727 CAD Plots',
+        assetBase: 'assets/maps/margalla-enclave',
+        description: 'Official interactive CAD vector plot map with exact dimensions and live listings.'
+    };
+
+    const siteName = siteSettings.siteName || 'Kaghan Properties';
+    const assetBase = '/' + String(soc.assetBase || `assets/maps/${soc.slug}`).replace(/^\/+/, '');
+    const plotCountStr = Number(soc.plots || 0).toLocaleString('en-US');
+
+    let html = template;
+    html = replaceElementInnerById(html, 'kp-boot-loader-text', escHtml(`Loading ${soc.name} (${soc.badge || plotCountStr + ' plots'})…`));
+    html = replaceElementInnerById(html, 'info-map-title', escHtml(`${soc.name} Interactive Map`));
+    html = replaceElementInnerById(html, 'info-plot-total', escHtml(plotCountStr));
+
+    const title = `${soc.name} Interactive Vector Plot Map (${plotCountStr} CAD Plots) | ${siteName}`;
+    const description = soc.description || `Explore ${plotCountStr} clickable CAD plots in ${soc.name}, Islamabad with exact dimensions, blueprints, GPS coordinates, and live plots for sale.`;
+    const canonicalUrl = soc.slug === (catalog.defaultSlug || 'margalla-enclave')
+        ? `${url.origin}/map`
+        : `${url.origin}/maps/${encodeURIComponent(soc.slug)}`;
+    const ogImage = absoluteUrl('assets/images/hero.png', url.origin);
+
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Map',
+        name: `${soc.name} Interactive CAD Plot Map`,
+        description,
+        url: canonicalUrl,
+        provider: { '@type': 'RealEstateAgent', name: siteName, url: `${url.origin}/` }
+    };
+
+    html = injectHeadPayload(html, {
+        title,
+        description,
+        ogImage,
+        canonicalUrl,
+        jsonLd,
+        injectBaseHref: url.pathname.toLowerCase().startsWith('/maps/'),
+        preloadUrls: [
+            `${assetBase}/meta.json`,
+            `${assetBase}/plots-compact.json`,
+            `${assetBase}/landuse-compact.json`,
+            `${assetBase}/labels.json`
+        ],
+        ssrState: {
+            route: 'map',
+            ts: Date.now(),
+            mapSlug: soc.slug,
+            mapsCatalog: societies,
+            siteSettings,
+            projects,
+            properties
+        }
+    });
+
+    return {
+        html,
+        tags: ['kaghan-ssr', 'page-map', `map-${soc.slug}`, 'kaghan-maps', 'projects', 'properties', 'site-settings'],
+        varyQuery: ['map', 'society', 'plot', 'sale'],
+        ttl: 600
+    };
 }
 
 async function renderProjectsList(url) {
@@ -364,6 +468,7 @@ async function renderPropertyDetail(url, paramSlug) {
         ogImage,
         canonicalUrl: prop ? `${url.origin}/property.html?slug=${encodeURIComponent(prop.slug || prop.id)}` : `${url.origin}/property.html`,
         jsonLd,
+        injectBaseHref: url.pathname.toLowerCase().startsWith('/property/'),
         ssrState: { route: 'property', ts: Date.now(), siteSettings, projects, properties }
     });
 
@@ -419,6 +524,7 @@ async function renderProjectDetail(url, paramSlug) {
         description,
         ogImage,
         canonicalUrl: proj ? `${url.origin}/project-detail.html?slug=${encodeURIComponent(proj.slug || proj.id)}` : `${url.origin}/project-detail.html`,
+        injectBaseHref: url.pathname.toLowerCase().startsWith('/project/'),
         ssrState: { route: 'project', ts: Date.now(), siteSettings, projects, properties }
     });
 
@@ -463,6 +569,8 @@ export default async (req, context) => {
         let result;
         if (pathname === '/' || pathname === '/index.html') {
             result = await renderHome(url);
+        } else if (pathname === '/map' || pathname === '/map.html' || pathname.startsWith('/maps/')) {
+            result = await renderMapPage(url, paramSlug);
         } else if (pathname === '/projects' || pathname === '/projects.html' || pathname === '/properties') {
             result = await renderProjectsList(url);
         } else if (pathname.startsWith('/property')) {
@@ -475,23 +583,32 @@ export default async (req, context) => {
             result = await renderSimplePage('contact', 'contact.html', url);
         } else if (pathname.startsWith('/blog')) {
             result = await renderSimplePage('blog', 'blog.html', url);
+        } else if (pathname.startsWith('/calculator')) {
+            result = await renderSimplePage('calculator', 'calculator.html', url);
+        } else if (pathname.startsWith('/compare')) {
+            result = await renderSimplePage('compare', 'compare.html', url);
         } else {
             return new Response('Not Found', { status: 404 });
         }
+
+        const varyQuery = result.varyQuery || ['slug', 'id', 'project', 'type', 'keyword', 'priceRange'];
+        const cdnHeaders = cacheHeaders({
+            ttl: result.ttl || 300,
+            swr: 86400,
+            durable: true,
+            tags: result.tags,
+            vary: { query: varyQuery }
+        });
 
         return new Response(result.html, {
             status: 200,
             headers: {
                 'Content-Type': 'text/html; charset=utf-8',
-                // Browser Cache: fresh for 60s, serves stale up to 5m while refreshing in background
-                'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
-                // Netlify Durable On-Demand Builder Cache: shared global durable cache fresh 5m, SWR 24h
-                'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=300, stale-while-revalidate=86400',
-                // Vary CDN cache ONLY on meaningful app params (ignore utm_*, fbclid, etc.)
-                'Netlify-Vary': 'query=slug|id|project|type|keyword|priceRange',
-                // Cache tags for instant on-demand revalidation when Admin edits Firestore
-                'Netlify-Cache-Tag': result.tags.join(','),
-                'X-Rendered-By': 'Kaghan-Netlify-SSR',
+                // Browser Cache: fresh for 60s, serves stale up to 10m while revalidating
+                'Cache-Control': 'public, max-age=60, stale-while-revalidate=600',
+                // Netlify Durable On-Demand Edge Cache + Cache-Tag + Netlify-Vary
+                ...cdnHeaders,
+                'X-Rendered-By': 'Kaghan-Netlify-SSR-Durable',
                 'X-Content-Type-Options': 'nosniff',
                 'Referrer-Policy': 'strict-origin-when-cross-origin'
             }
@@ -509,6 +626,9 @@ export const config = {
     path: [
         '/',
         '/index.html',
+        '/map',
+        '/map.html',
+        '/maps/:slug',
         '/projects',
         '/projects.html',
         '/properties',
@@ -523,7 +643,11 @@ export const config = {
         '/contact',
         '/contact.html',
         '/blog',
-        '/blog.html'
+        '/blog.html',
+        '/calculator',
+        '/calculator.html',
+        '/compare',
+        '/compare.html'
     ],
     method: ['GET', 'HEAD']
 };

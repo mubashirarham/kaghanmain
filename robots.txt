@@ -12,6 +12,10 @@ User-agent: DuckDuckBot
 User-agent: Baiduspider
 User-agent: Yandex
 Allow: /
+Disallow: /admin/
+Disallow: /clear-firestore.html
+Disallow: /populate-firestore.html
+Disallow: /kp-sec-access-9182.html
 
 # Generative AI & LLM Search Agents (OpenAI, Anthropic, Perplexity, Gemini, Apple Intelligence)
 User-agent: GPTBot
@@ -28,10 +32,18 @@ User-agent: CCBot
 User-agent: FacebookBot
 User-agent: Amazonbot
 Allow: /
+Disallow: /admin/
+Disallow: /clear-firestore.html
+Disallow: /populate-firestore.html
+Disallow: /kp-sec-access-9182.html
 
 # Default Crawler Policy
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /clear-firestore.html
+Disallow: /populate-firestore.html
+Disallow: /kp-sec-access-9182.html
 
 # Sitemaps & AI Knowledge Indexes
 Sitemap: https://kaghanproperties.com/sitemap.xml

@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Listings | Kaghan Properties</title>
-    <meta name="description" content="Browse verified real estate listings and inspect pinned plot locations on interactive maps.">
-    <meta name="theme-color" content="#077943">
+    <title>Verified Listings &amp; Spatial Explorer | Kaghan Properties</title>
+    <meta name="description" content="Browse verified real estate listings and inspect pinned plot locations on split-screen interactive maps.">
+    <meta name="theme-color" content="#0A0D12">
     <link rel="canonical" href="https://kaghanproperties.com/projects.html">
 
     <link rel="icon" type="image/png" href="assets/images/logo.png">
@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -27,70 +27,81 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
 
     <script src="assets/js/db.js"></script>
-    <script src="assets/js/shared.js"></script>
-    <script src="assets/js/plot-map.js?v=cadalign1"></script>
+    <script src="assets/js/shared.js?v=maxui1"></script>
+    <script src="assets/js/plot-map.js?v=cadalign2"></script>
+    <script src="assets/js/spatial-explorer.js?v=maxui1"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+<body class="bg-[#F8FAFC] text-slate-800 flex flex-col min-h-screen">
 
     <div id="site-header"></div>
 
-    <!-- Single Compact Filter Bar -->
-    <section class="bg-white border-b-2 border-slate-300 sticky top-[62px] sm:top-[95px] z-30 shadow-xs">
-        <div class="market-container py-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+    <!-- Compact Sticky Filter Dock -->
+    <section class="bg-white border-b border-slate-200 sticky top-[56px] sm:top-[88px] z-30 shadow-xs">
+        <div class="maximized-container py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
             <div class="flex flex-wrap items-center gap-2 flex-1">
                 <div class="relative min-w-[180px] flex-1 max-w-xs">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-emerald-700 text-[11px]"></i>
-                    <input type="text" id="filter-keyword" oninput="applyFilters()" placeholder="Search plot #, sector, or area..." class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl pl-8 pr-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-emerald-600">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-[#0F766E] text-[11px]" aria-hidden="true"></i>
+                    <input type="text" id="filter-keyword" oninput="applyFilters()" placeholder="Search plot #, sector, or area…" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-8 pr-3 py-2 font-semibold text-[#0A0D12] focus:border-[#0F766E]">
                 </div>
 
-                <select id="filter-project" onchange="applyFilters()" class="bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                <select id="filter-project" onchange="applyFilters()" aria-label="Filter by Project" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-[#0A0D12]">
                     <option value="all">All Projects</option>
                 </select>
 
-                <select id="filter-type" onchange="applyFilters()" class="bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                <select id="filter-type" onchange="applyFilters()" aria-label="Filter by Type" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-[#0A0D12]">
                     <option value="all">All Types</option>
                     <option value="residential_plot">Residential Plots</option>
                     <option value="commercial_plot">Commercial Plots</option>
-                    <option value="all_homes">Homes</option>
+                    <option value="all_homes">Villas &amp; Homes</option>
                 </select>
 
-                <select id="filter-price-range" onchange="applyFilters()" class="bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
-                    <option value="all">Any Price</option>
+                <select id="filter-price-range" onchange="applyFilters()" aria-label="Filter by Budget" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-[#0A0D12] font-mono-num">
+                    <option value="all">Any Budget</option>
                     <option value="0-30000000">Under 3 Cr</option>
-                    <option value="30000000-100000000">3 – 10 Cr</option>
+                    <option value="30000000-100000000">3 &ndash; 10 Cr</option>
                     <option value="100000000-999999999">10 Cr+</option>
                 </select>
 
-                <select id="results-sort" onchange="applyFilters()" class="bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
-                    <option value="default">Sort: Featured (Super Hot First)</option>
+                <select id="results-sort" onchange="applyFilters()" aria-label="Sort Results" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-[#0A0D12]">
+                    <option value="default">Featured (Super Hot First)</option>
                     <option value="price-asc">Price: Low to High</option>
                     <option value="price-desc">Price: High to Low</option>
                 </select>
 
-                <button type="button" onclick="resetFilters()" title="Reset" class="p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-600 hover:border-emerald-600 hover:text-emerald-700">
-                    <i class="fa-solid fa-rotate-left"></i>
+                <button type="button" onclick="resetFilters()" aria-label="Reset Filters" title="Reset Filters" class="p-2 rounded-xl border border-slate-300 bg-white text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] cursor-pointer">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                 </button>
             </div>
 
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border-2 border-slate-300 shrink-0">
-                <button type="button" id="view-btn-grid" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg font-bold bg-white border border-slate-300 text-emerald-700 shadow-xs flex items-center gap-1.5">
-                    <i class="fa-solid fa-grip"></i> Listings
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+                <button type="button" id="view-btn-grid" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg font-bold bg-[#0A0D12] text-white flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-grip" aria-hidden="true"></i> Grid
                 </button>
-                <button type="button" id="view-btn-map" onclick="setViewMode('map')" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-                    <i class="fa-solid fa-map-pin text-emerald-600"></i> Plot Map
+                <button type="button" id="view-btn-split" onclick="setViewMode('split')" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-[#0A0D12] flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-table-columns text-[#0F766E]" aria-hidden="true"></i> Split Explorer
+                </button>
+                <button type="button" id="view-btn-map" onclick="setViewMode('map')" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-[#0A0D12] flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-map-pin text-[#D97706]" aria-hidden="true"></i> Full Map
                 </button>
             </div>
         </div>
     </section>
 
-    <main class="market-container py-8 flex-1 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-slate-300">
+    <main class="maximized-container py-7 flex-1 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700">Live Firestore Inventory</span>
-                <h1 class="text-xl sm:text-2xl font-extrabold outfit text-slate-900">
-                    <span id="results-count" class="text-emerald-700">0</span> Verified Listings
+                <span class="text-[11px] font-bold uppercase tracking-widest text-[#0F766E]">Live Firestore Inventory</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold font-display text-[#0A0D12]">
+                    <span id="results-count" class="text-[#0F766E] font-mono-num">0</span> Verified Listings
                 </h1>
             </div>
+            <button type="button" onclick="window.KaghanSharedUI.openToolsDock('converter')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#0F766E] text-xs font-bold text-[#0A0D12] flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-calculator text-[#0F766E]" aria-hidden="true"></i> Payment &amp; Area Tools
+            </button>
+        </div>
+
+        <div id="listings-split-view" class="hidden">
+            <div id="listings-spatial-root"></div>
         </div>
 
         <div id="listings-map-view" class="hidden">
@@ -99,7 +110,7 @@
 
         <div id="properties-card-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div class="col-span-full py-16 text-center text-slate-400 text-xs">
-                <i class="fa-solid fa-circle-notch fa-spin text-emerald-600 text-lg mr-2"></i> Loading listings from Firestore...
+                <i class="fa-solid fa-circle-notch fa-spin text-[#0F766E] text-lg mr-2" aria-hidden="true"></i> Loading listings from Firestore…
             </div>
         </div>
     </main>
@@ -108,9 +119,11 @@
 
     <script>
         let allProperties = [];
+        let allProjects = [];
         let filteredProperties = [];
         let siteSettings = {};
         let listingsMap = null;
+        let splitExplorer = null;
 
         function escHtml(s) {
             return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -119,29 +132,43 @@
         function setViewMode(mode) {
             const gridEl = document.getElementById('properties-card-list');
             const mapWrap = document.getElementById('listings-map-view');
+            const splitWrap = document.getElementById('listings-split-view');
             const btnGrid = document.getElementById('view-btn-grid');
+            const btnSplit = document.getElementById('view-btn-split');
             const btnMap = document.getElementById('view-btn-map');
 
+            const actCls = 'px-3 py-1.5 rounded-lg font-bold bg-[#0A0D12] text-white flex items-center gap-1.5 cursor-pointer';
+            const idleCls = 'px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-[#0A0D12] flex items-center gap-1.5 cursor-pointer';
+
+            gridEl.classList.toggle('hidden', mode !== 'grid');
+            mapWrap.classList.toggle('hidden', mode !== 'map');
+            splitWrap.classList.toggle('hidden', mode !== 'split');
+
+            btnGrid.className = mode === 'grid' ? actCls : idleCls;
+            btnSplit.className = mode === 'split' ? actCls : idleCls;
+            btnMap.className = mode === 'map' ? actCls : idleCls;
+
             if (mode === 'map') {
-                gridEl.classList.add('hidden');
-                mapWrap.classList.remove('hidden');
-                btnMap.className = 'px-3 py-1.5 rounded-lg font-bold bg-white border border-slate-300 text-emerald-700 shadow-xs flex items-center gap-1.5';
-                btnGrid.className = 'px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
                 if (!listingsMap && window.KaghanPlotMap) {
                     listingsMap = window.KaghanPlotMap.create('listings-plot-map-root', {
                         mode: 'multi',
                         properties: filteredProperties,
-                        height: '580px'
+                        height: '620px'
                     });
                 } else if (listingsMap) {
                     listingsMap.updateProperties(filteredProperties);
                     setTimeout(() => listingsMap.invalidateSize(), 150);
                 }
-            } else {
-                mapWrap.classList.add('hidden');
-                gridEl.classList.remove('hidden');
-                btnGrid.className = 'px-3 py-1.5 rounded-lg font-bold bg-white border border-slate-300 text-emerald-700 shadow-xs flex items-center gap-1.5';
-                btnMap.className = 'px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+            } else if (mode === 'split') {
+                if (!splitExplorer && window.KaghanSpatialExplorer) {
+                    splitExplorer = window.KaghanSpatialExplorer.create('listings-spatial-root', {
+                        properties: filteredProperties,
+                        projects: allProjects
+                    });
+                } else if (splitExplorer) {
+                    splitExplorer.setData(filteredProperties, allProjects);
+                    setTimeout(() => splitExplorer.invalidateSize(), 150);
+                }
             }
         }
 
@@ -208,15 +235,16 @@
             document.getElementById('results-count').innerText = filteredProperties.length;
             renderCards();
             if (listingsMap) listingsMap.updateProperties(filteredProperties);
+            if (splitExplorer) splitExplorer.setData(filteredProperties, allProjects);
         }
 
         function renderUrgencyBadge(p) {
             const u = String((p && (p.urgency || p.badge)) || '').toLowerCase().trim();
             if (u === 'superhot' || u === 'super_hot' || u === 'super hot') {
-                return `<span class="badge-urgency-superhot inline-flex items-center gap-1"><i class="fa-solid fa-fire-flame-curved"></i> Super Hot</span>`;
+                return `<span class="badge-urgency-superhot inline-flex items-center gap-1"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> Super Hot</span>`;
             }
             if (u === 'hot') {
-                return `<span class="badge-urgency-hot inline-flex items-center gap-1"><i class="fa-solid fa-fire"></i> Hot</span>`;
+                return `<span class="badge-urgency-hot inline-flex items-center gap-1"><i class="fa-solid fa-fire" aria-hidden="true"></i> Hot</span>`;
             }
             return '';
         }
@@ -227,9 +255,9 @@
 
             if (filteredProperties.length === 0) {
                 container.innerHTML = `
-                    <div class="col-span-full bg-white p-12 text-center rounded-2xl border-2 border-slate-300 space-y-3">
-                        <p class="font-bold text-slate-700">No matching listings found in Firestore.</p>
-                        <button onclick="resetFilters()" class="bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl">Reset Filters</button>
+                    <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-200 space-y-3">
+                        <p class="font-bold text-[#0A0D12]">No matching listings found in Firestore.</p>
+                        <button type="button" onclick="resetFilters()" class="bg-[#0F766E] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">Reset Filters</button>
                     </div>`;
                 return;
             }
@@ -242,40 +270,40 @@
                 const badgeHtml = renderUrgencyBadge(p);
                 const isSuper = String((p && (p.urgency || p.badge)) || '').toLowerCase().trim() === 'superhot';
                 const price = window.KaghanSharedUI ? window.KaghanSharedUI.formatPrice(p.price) : `PKR ${Number(p.price || 0).toLocaleString()}`;
-                const sizeText = p.sqYards ? `${p.sqYards} Sq Yds` : (p.size ? `${p.size} ${p.sizeUnit || ''}` : '');
+                const areaTxt = window.KaghanSharedUI ? window.KaghanSharedUI.formatListingArea(p) : (p.sqYards ? `${p.sqYards} Sq Yds` : '');
                 const url = `property.html?slug=${encodeURIComponent(p.slug || p.id)}`;
                 const mapUrl = `property.html?slug=${encodeURIComponent(p.slug || p.id)}#plot-map-section`;
                 const waUrl = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent('Hi, I am interested in ' + p.title + (p.plotNumber ? ' (' + p.plotNumber + ')' : ''))}` : 'contact.html';
-                const loc = [p.plotSector || p.sector || p.area, p.city].filter(Boolean).join(', ');
+                const loc = [p.plotSector || p.sector || p.ballotPhase || p.area, p.city].filter(Boolean).join(', ');
 
                 return `
-                    <article class="kp-card ${isSuper ? 'ring-2 ring-red-500/40' : ''} rounded-2xl overflow-hidden flex flex-col group">
-                        <a href="${url}" class="relative h-52 bg-slate-100 overflow-hidden flex items-center justify-center border-b-2 border-slate-200">
+                    <article class="kp-card ${isSuper ? 'ring-1 ring-red-500/40' : ''} rounded-2xl overflow-hidden flex flex-col group">
+                        <a href="${url}" class="relative h-52 bg-slate-100 overflow-hidden flex items-center justify-center border-b border-slate-200">
                             ${img
                                 ? `<img src="${escHtml(img)}" alt="${escHtml(p.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
-                                : `<i class="fa-solid fa-image text-3xl text-slate-300"></i>`}
+                                : `<i class="fa-solid fa-image text-3xl text-slate-300" aria-hidden="true"></i>`}
                             <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
                                 ${badgeHtml}
-                                ${p.plotNumber ? `<span class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-solid fa-map-pin text-[10px]"></i> ${escHtml(p.plotNumber)}</span>` : ''}
+                                ${p.plotNumber ? `<span class="bg-[#0F766E] text-white font-mono-num text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-solid fa-map-pin text-[10px]" aria-hidden="true"></i> ${escHtml(p.plotNumber)}</span>` : ''}
                             </div>
-                            ${hasVid ? `<span class="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-brands fa-youtube"></i> Video</span>` : ''}
-                            ${sizeText ? `<span class="absolute bottom-3 right-3 bg-slate-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">${escHtml(sizeText)}</span>` : ''}
+                            ${hasVid ? `<span class="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Video</span>` : ''}
+                            ${areaTxt ? `<span class="absolute bottom-3 right-3 bg-[#0A0D12]/90 text-white font-mono-num text-[11px] font-bold px-2.5 py-1 rounded-lg">${escHtml(areaTxt)}</span>` : ''}
                         </a>
                         <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                                <div class="text-xl font-extrabold outfit text-emerald-800">${escHtml(price)}</div>
-                                <h2 class="font-bold text-sm text-slate-900 line-clamp-1 mt-0.5 group-hover:text-emerald-700 transition-colors">
+                                <div class="text-xl font-extrabold font-display font-mono-num text-[#0F766E]">${escHtml(price)}</div>
+                                <h2 class="font-bold text-sm text-[#0A0D12] line-clamp-1 mt-0.5 group-hover:text-[#0F766E] transition-colors">
                                     <a href="${url}">${escHtml(p.title)}</a>
                                 </h2>
-                                ${loc ? `<div class="text-xs text-slate-500 mt-1 flex items-center gap-1 line-clamp-1"><i class="fa-solid fa-location-dot text-emerald-600 text-[10px]"></i><span>${escHtml(loc)}</span></div>` : ''}
+                                ${loc ? `<div class="text-xs text-slate-500 mt-1 flex items-center gap-1 line-clamp-1"><i class="fa-solid fa-location-dot text-[#0F766E] text-[10px]" aria-hidden="true"></i><span>${escHtml(loc)}</span></div>` : ''}
                             </div>
-                            <div class="pt-3 border-t-2 border-slate-100 flex items-center gap-2">
-                                <a href="${url}" class="flex-1 text-center py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">Details</a>
-                                <a href="${mapUrl}" title="View Plot Pin on Map" class="py-2 px-3 rounded-xl bg-slate-100 border border-slate-300 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-xs font-bold transition-colors flex items-center gap-1">
-                                    <i class="fa-solid fa-map-pin text-emerald-600"></i> Map
+                            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                                <a href="${url}" class="flex-1 text-center py-2 rounded-xl bg-[#0A0D12] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors">Details</a>
+                                <a href="${mapUrl}" title="View Plot Pin on Map" class="py-2 px-3 rounded-xl bg-slate-100 border border-slate-200 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-xs font-bold transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-map-pin text-[#0F766E]" aria-hidden="true"></i> Map
                                 </a>
-                                <a href="${waUrl}" ${waDigits ? 'target="_blank" rel="noopener"' : ''} class="py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-300 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-bold transition-colors">
-                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <a href="${waUrl}" ${waDigits ? 'target="_blank" rel="noopener"' : ''} aria-label="WhatsApp" class="py-2 px-3 rounded-xl bg-teal-50 border border-teal-200 hover:bg-[#16A34A] text-teal-800 hover:text-white text-xs font-bold transition-colors">
+                                    <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -304,13 +332,14 @@
                 window.KaghanDB.getProperties({ status: 'published' })
             ]);
             siteSettings = settings || {};
+            allProjects = projects || [];
 
             const projSel = document.getElementById('filter-project');
-            if (projSel && projects.length) {
-                projSel.innerHTML = `<option value="all">All Projects</option>` + projects.map(pr => `<option value="${escHtml(pr.id)}">${escHtml(pr.name)}</option>`).join('');
+            if (projSel && allProjects.length) {
+                projSel.innerHTML = `<option value="all">All Projects</option>` + allProjects.map(pr => `<option value="${escHtml(pr.id)}">${escHtml(pr.name)}</option>`).join('');
                 const projectParam = params.get('project');
                 if (projectParam) {
-                    const matched = projects.find(pr => pr.id === projectParam || pr.slug === projectParam);
+                    const matched = allProjects.find(pr => pr.id === projectParam || pr.slug === projectParam);
                     if (matched) projSel.value = matched.id;
                 }
             }
@@ -318,9 +347,9 @@
             allProperties = props || [];
             applyFilters();
 
-            if (params.get('tool') === 'plot-finder' || params.get('view') === 'map') {
-                setViewMode('map');
-            }
+            const view = params.get('view');
+            if (params.get('tool') === 'plot-finder' || view === 'map') setViewMode('map');
+            else if (view === 'split') setViewMode('split');
 
             window.addEventListener('marketStateChanged', renderCards);
         });

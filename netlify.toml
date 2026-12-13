@@ -7,12 +7,16 @@
   node_bundler = "esbuild"
   included_files = [
     "index.html",
+    "map.html",
     "projects.html",
     "property.html",
     "project-detail.html",
     "about.html",
     "contact.html",
-    "blog.html"
+    "blog.html",
+    "calculator.html",
+    "compare.html",
+    "assets/maps/maps.json"
   ]
 
 [build.processing.html]
@@ -109,6 +113,24 @@
   for = "/assets/cad-tiles/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+    Netlify-CDN-Cache-Control = "public, s-maxage=31536000, immutable"
+    Netlify-Cache-Tag = "kaghan-cad-tiles"
+
+# Society Vector Map Catalog (fast 1h browser cache + 24h CDN + taggable purge)
+[[headers]]
+  for = "/assets/maps/maps.json"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+    Netlify-CDN-Cache-Control = "public, s-maxage=86400, stale-while-revalidate=604800"
+    Netlify-Cache-Tag = "kaghan-maps,maps-catalog"
+
+# All 37,003 Vector Plot Geometries, Land-Use Layers, Labels & Blueprint Dimension Shards
+[[headers]]
+  for = "/assets/maps/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=2592000"
+    Netlify-CDN-Cache-Control = "public, s-maxage=31536000, stale-while-revalidate=31536000"
+    Netlify-Cache-Tag = "kaghan-maps"
 
 [[headers]]
   for = "/assets/docs/*"
@@ -124,12 +146,12 @@
 [[headers]]
   for = "/assets/css/*"
   [headers.values]
-    Cache-Control = "public, max-age=300, stale-while-revalidate=86400"
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
 
 [[headers]]
   for = "/assets/js/*"
   [headers.values]
-    Cache-Control = "public, max-age=300, stale-while-revalidate=86400"
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
 
 # Always fetch fresh Service Worker & Admin Panel
 [[headers]]
