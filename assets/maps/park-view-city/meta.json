@@ -1,0 +1,291 @@
+{
+  "v": "kaghan-park-view-city-v2",
+  "slug": "park-view-city",
+  "name": "Park View City",
+  "mode": "vector-cad",
+  "marla_sqft": 225,
+  "bbox": [
+    73.19897,
+    33.70194,
+    73.23378,
+    33.72934
+  ],
+  "center": [
+    73.21637,
+    33.71564
+  ],
+  "plots": 7094,
+  "georef": {
+    "model": "rigid_similarity_cad_pdf",
+    "m_per_pt": 2.0934,
+    "rot_deg": 1.81,
+    "note": "Reconstructed from official Park View City Islamabad Vector Master Plan PDF and curb-calibrated over Google Satellite."
+  },
+  "blocks": [
+    {
+      "id": "Block A",
+      "label": "Block A",
+      "aliases": [
+        "Block A",
+        "Block A"
+      ],
+      "lon": 73.22268,
+      "lat": 33.72146,
+      "plots": 177
+    },
+    {
+      "id": "Block B",
+      "label": "Block B",
+      "aliases": [
+        "Block B",
+        "Block B"
+      ],
+      "lon": 73.21972,
+      "lat": 33.72074,
+      "plots": 371
+    },
+    {
+      "id": "Block C",
+      "label": "Block C & Terrace C",
+      "aliases": [
+        "Block C",
+        "Block C & Terrace C"
+      ],
+      "lon": 73.21739,
+      "lat": 33.71809,
+      "plots": 71
+    },
+    {
+      "id": "Block D",
+      "label": "Block D",
+      "aliases": [
+        "Block D",
+        "Block D"
+      ],
+      "lon": 73.21413,
+      "lat": 33.72045,
+      "plots": 30
+    },
+    {
+      "id": "Block E",
+      "label": "Block E",
+      "aliases": [
+        "Block E",
+        "Block E"
+      ],
+      "lon": 73.2152,
+      "lat": 33.72333,
+      "plots": 195
+    },
+    {
+      "id": "Block F",
+      "label": "Block F",
+      "aliases": [
+        "Block F",
+        "Block F"
+      ],
+      "lon": 73.21655,
+      "lat": 33.72574,
+      "plots": 468
+    },
+    {
+      "id": "Block H",
+      "label": "Block H",
+      "aliases": [
+        "Block H",
+        "Block H"
+      ],
+      "lon": 73.21349,
+      "lat": 33.71565,
+      "plots": 814
+    },
+    {
+      "id": "Block J",
+      "label": "Block J",
+      "aliases": [
+        "Block J",
+        "Block J"
+      ],
+      "lon": 73.22623,
+      "lat": 33.71165,
+      "plots": 2213
+    },
+    {
+      "id": "Downtown",
+      "label": "Downtown Islamabad",
+      "aliases": [
+        "Downtown",
+        "Downtown Islamabad"
+      ],
+      "lon": 73.20392,
+      "lat": 33.71553,
+      "plots": 144
+    },
+    {
+      "id": "Golf Estate",
+      "label": "Golf & Hills Estate",
+      "aliases": [
+        "Golf Estate",
+        "Golf & Hills Estate"
+      ],
+      "lon": 73.22212,
+      "lat": 33.70621,
+      "plots": 1406
+    },
+    {
+      "id": "Overseas",
+      "label": "Overseas Block",
+      "aliases": [
+        "Overseas",
+        "Overseas Block"
+      ],
+      "lon": 73.22836,
+      "lat": 33.71947,
+      "plots": 1156
+    },
+    {
+      "id": "The Walk",
+      "label": "The Walk Commercial",
+      "aliases": [
+        "The Walk",
+        "The Walk Commercial"
+      ],
+      "lon": 73.21014,
+      "lat": 33.71725,
+      "plots": 49
+    }
+  ],
+  "classes": [
+    {
+      "k": "5M",
+      "label": "5 Marla (26\u00d750)",
+      "color": "#DB878E",
+      "plots": 5092
+    },
+    {
+      "k": "8M",
+      "label": "8 Marla (30\u00d760)",
+      "color": "#E2A384",
+      "plots": 176
+    },
+    {
+      "k": "10M",
+      "label": "10 Marla (35\u00d770)",
+      "color": "#EFCA5D",
+      "plots": 982
+    },
+    {
+      "k": "1K",
+      "label": "1 Kanal (50\u00d790)",
+      "color": "#F7C0AD",
+      "plots": 448
+    },
+    {
+      "k": "2K",
+      "label": "2 Kanal (75\u00d7120)",
+      "color": "#9CC8B0",
+      "plots": 106
+    },
+    {
+      "k": "COM",
+      "label": "Commercial",
+      "color": "#5DA5EF",
+      "plots": 283
+    },
+    {
+      "k": "APT",
+      "label": "Apartments",
+      "color": "#DFCFAD",
+      "plots": 7
+    }
+  ],
+  "landuse": [
+    {
+      "u": "park",
+      "label": "Parks & Green Belts",
+      "color": "#5DEF5D"
+    },
+    {
+      "u": "water",
+      "label": "Downtown Lake",
+      "color": "#5DEFEF"
+    },
+    {
+      "u": "civic",
+      "label": "Mosques & Commercial",
+      "color": "#EF5D5D"
+    },
+    {
+      "u": "education",
+      "label": "Schools & Colleges",
+      "color": "#EFEF5D"
+    }
+  ],
+  "wayback": [
+    {
+      "id": 10,
+      "d": "2014-02-20",
+      "lbl": "Feb 2014"
+    },
+    {
+      "id": 1052,
+      "d": "2014-11-10",
+      "lbl": "Nov 2014"
+    },
+    {
+      "id": 15084,
+      "d": "2015-03-18",
+      "lbl": "Mar 2015"
+    },
+    {
+      "id": 2168,
+      "d": "2017-03-17",
+      "lbl": "Mar 2017"
+    },
+    {
+      "id": 12576,
+      "d": "2018-03-30",
+      "lbl": "Mar 2018"
+    },
+    {
+      "id": 16062,
+      "d": "2019-10-30",
+      "lbl": "Oct 2019"
+    },
+    {
+      "id": 29260,
+      "d": "2020-06-05",
+      "lbl": "Jun 2020"
+    },
+    {
+      "id": 10321,
+      "d": "2021-06-23",
+      "lbl": "Jun 2021"
+    },
+    {
+      "id": 44710,
+      "d": "2022-02-01",
+      "lbl": "Feb 2022"
+    },
+    {
+      "id": 46399,
+      "d": "2023-01-02",
+      "lbl": "Jan 2023"
+    },
+    {
+      "id": 32553,
+      "d": "2023-10-30",
+      "lbl": "Oct 2023"
+    },
+    {
+      "id": 25285,
+      "d": "2025-01-22",
+      "lbl": "Jan 2025"
+    },
+    {
+      "id": 22252,
+      "d": "2025-09-06",
+      "lbl": "Sep 2025"
+    }
+  ]
+}
