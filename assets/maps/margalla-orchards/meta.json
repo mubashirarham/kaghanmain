@@ -1,0 +1,218 @@
+{
+  "v": "kaghan-margalla-orchards-v2",
+  "slug": "margalla-orchards",
+  "name": "Margalla Orchards",
+  "mode": "vector-cad",
+  "marla_sqft": 225,
+  "bbox": [
+    73.16212,
+    33.6514,
+    73.18318,
+    33.67527
+  ],
+  "center": [
+    73.17265,
+    33.66334
+  ],
+  "plots": 5013,
+  "georef": {
+    "model": "rigid_similarity_nespak_pdf",
+    "m_per_pt": 3.8348,
+    "rot_deg": -0.62,
+    "note": "Extracted from official FGEHA / SCBA / NESPAK Revised Layout Plan (21 May 2024, 8,402.41 Kanals) and curb-calibrated over Google Satellite."
+  },
+  "blocks": [
+    {
+      "id": "Block A",
+      "label": "Block A",
+      "aliases": [
+        "Block A",
+        "A"
+      ],
+      "lon": 73.16793,
+      "lat": 33.65568,
+      "plots": 913
+    },
+    {
+      "id": "Block B",
+      "label": "Block B",
+      "aliases": [
+        "Block B",
+        "B"
+      ],
+      "lon": 73.17742,
+      "lat": 33.66186,
+      "plots": 700
+    },
+    {
+      "id": "Block C",
+      "label": "Block C",
+      "aliases": [
+        "Block C",
+        "C"
+      ],
+      "lon": 73.16973,
+      "lat": 33.65973,
+      "plots": 969
+    },
+    {
+      "id": "Block D",
+      "label": "Block D",
+      "aliases": [
+        "Block D",
+        "D"
+      ],
+      "lon": 73.17399,
+      "lat": 33.66719,
+      "plots": 592
+    },
+    {
+      "id": "Block E",
+      "label": "Block E",
+      "aliases": [
+        "Block E",
+        "E"
+      ],
+      "lon": 73.16958,
+      "lat": 33.66346,
+      "plots": 738
+    },
+    {
+      "id": "Block F",
+      "label": "Block F",
+      "aliases": [
+        "Block F",
+        "F"
+      ],
+      "lon": 73.17684,
+      "lat": 33.67282,
+      "plots": 211
+    },
+    {
+      "id": "Block G",
+      "label": "Block G",
+      "aliases": [
+        "Block G",
+        "G"
+      ],
+      "lon": 73.18089,
+      "lat": 33.66102,
+      "plots": 536
+    },
+    {
+      "id": "Block H",
+      "label": "Block H",
+      "aliases": [
+        "Block H",
+        "H"
+      ],
+      "lon": 73.17776,
+      "lat": 33.6702,
+      "plots": 354
+    }
+  ],
+  "classes": [
+    {
+      "k": "10M",
+      "label": "10 Marla (32\u00d770)",
+      "color": "#EFCA5D",
+      "plots": 762
+    },
+    {
+      "k": "14M",
+      "label": "14 Marla (40\u00d780)",
+      "color": "#FFE5A6",
+      "plots": 839
+    },
+    {
+      "k": "1K",
+      "label": "1 Kanal (50\u00d790)",
+      "color": "#F7C0AD",
+      "plots": 3412
+    }
+  ],
+  "landuse": [
+    {
+      "u": "park",
+      "label": "Parks & Playgrounds",
+      "color": "#5DEF5D"
+    },
+    {
+      "u": "civic",
+      "label": "Commercial & Amenities",
+      "color": "#EF5D5D"
+    },
+    {
+      "u": "utility",
+      "label": "Grid / STP Utility",
+      "color": "#93E7B9"
+    }
+  ],
+  "wayback": [
+    {
+      "id": 10,
+      "d": "2014-02-20",
+      "lbl": "Feb 2014"
+    },
+    {
+      "id": 1052,
+      "d": "2014-11-10",
+      "lbl": "Nov 2014"
+    },
+    {
+      "id": 15084,
+      "d": "2015-03-18",
+      "lbl": "Mar 2015"
+    },
+    {
+      "id": 2168,
+      "d": "2017-03-17",
+      "lbl": "Mar 2017"
+    },
+    {
+      "id": 12576,
+      "d": "2018-03-30",
+      "lbl": "Mar 2018"
+    },
+    {
+      "id": 16062,
+      "d": "2019-10-30",
+      "lbl": "Oct 2019"
+    },
+    {
+      "id": 29260,
+      "d": "2020-06-05",
+      "lbl": "Jun 2020"
+    },
+    {
+      "id": 10321,
+      "d": "2021-06-23",
+      "lbl": "Jun 2021"
+    },
+    {
+      "id": 44710,
+      "d": "2022-02-01",
+      "lbl": "Feb 2022"
+    },
+    {
+      "id": 46399,
+      "d": "2023-01-02",
+      "lbl": "Jan 2023"
+    },
+    {
+      "id": 32553,
+      "d": "2023-10-30",
+      "lbl": "Oct 2023"
+    },
+    {
+      "id": 25285,
+      "d": "2025-01-22",
+      "lbl": "Jan 2025"
+    },
+    {
+      "id": 22252,
+      "d": "2025-09-06",
+      "lbl": "Sep 2025"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "v": "kaghan-me-v1",
+  "slug": "margalla-enclave",
+  "name": "DHA Margalla Enclave",
+  "marla_sqft": 225,
+  "bbox": [
+    73.16442,
+    33.68059,
+    73.2095,
+    33.71405
+  ],
+  "center": [
+    73.18696,
+    33.69732
+  ],
+  "plots": 9727,
+  "georef": {
+    "model": "rigid_similarity",
+    "ft_per_pt": 8.4374,
+    "rotation_deg": 1.159,
+    "note": "Extracted from DHA Margalla Enclave Phase I & II Civil 3D Master Plan. Approximate positions for interactive reference."
+  },
+  "blocks": [
+    {
+      "id": "ME-1",
+      "label": "J-2/1 (ME-1)",
+      "aliases": [
+        "ME-1",
+        "ME1",
+        "J-2/1",
+        "J2/1",
+        "Sector A"
+      ],
+      "lon": 73.1847,
+      "lat": 33.6907,
+      "plots": 2150
+    },
+    {
+      "id": "ME-2",
+      "label": "J-2/2 (ME-2)",
+      "aliases": [
+        "ME-2",
+        "ME2",
+        "J-2/2",
+        "J2/2",
+        "Sector B"
+      ],
+      "lon": 73.1707,
+      "lat": 33.6963,
+      "plots": 941
+    },
+    {
+      "id": "ME-3",
+      "label": "J-2/3 (ME-3)",
+      "aliases": [
+        "ME-3",
+        "ME3",
+        "J-2/3",
+        "J2/3",
+        "Sector C"
+      ],
+      "lon": 73.1866,
+      "lat": 33.7061,
+      "plots": 1630
+    },
+    {
+      "id": "ME-4",
+      "label": "J-2/4 (ME-4)",
+      "aliases": [
+        "ME-4",
+        "ME4",
+        "J-2/4",
+        "J2/4",
+        "Sector D"
+      ],
+      "lon": 73.1908,
+      "lat": 33.696,
+      "plots": 2004
+    },
+    {
+      "id": "Lake District",
+      "label": "Lake District",
+      "aliases": [
+        "Lake District",
+        "LD",
+        "Lake"
+      ],
+      "lon": 73.1809,
+      "lat": 33.6953,
+      "plots": 415
+    },
+    {
+      "id": "Phase II",
+      "label": "Phase II (Kuri Ext.)",
+      "aliases": [
+        "Phase II",
+        "Phase 2",
+        "P2",
+        "Kuri",
+        "Extension"
+      ],
+      "lon": 73.1965,
+      "lat": 33.6868,
+      "plots": 2587
+    }
+  ],
+  "classes": [
+    {
+      "k": "5M",
+      "label": "5 Marla (25\u00d745)",
+      "color": "#DB878E",
+      "plots": 1515
+    },
+    {
+      "k": "8M",
+      "label": "7\u20138 Marla",
+      "color": "#E2A384",
+      "plots": 30
+    },
+    {
+      "k": "10M",
+      "label": "10 Marla (35\u00d765/70)",
+      "color": "#EFCA5D",
+      "plots": 4699
+    },
+    {
+      "k": "1K",
+      "label": "1 Kanal (50\u00d790)",
+      "color": "#F7C0AD",
+      "plots": 2732
+    },
+    {
+      "k": "COM",
+      "label": "Commercial",
+      "color": "#5DA5EF",
+      "plots": 532
+    },
+    {
+      "k": "APT",
+      "label": "Apartments",
+      "color": "#DFCFAD",
+      "plots": 219
+    }
+  ],
+  "landuse": [
+    {
+      "u": "park",
+      "label": "Park & Playgrounds",
+      "color": "#5DEF5D"
+    },
+    {
+      "u": "water",
+      "label": "Lake & Nallahs",
+      "color": "#5DEFEF"
+    },
+    {
+      "u": "green",
+      "label": "Green Belt & Botanical",
+      "color": "#C0E799"
+    },
+    {
+      "u": "civic",
+      "label": "Mosques & Public Bldgs",
+      "color": "#EF5D5D"
+    },
+    {
+      "u": "education",
+      "label": "Schools & Graveyard",
+      "color": "#EFEF5D"
+    },
+    {
+      "u": "utility",
+      "label": "Utilities & STP",
+      "color": "#93E7B9"
+    }
+  ],
+  "wayback": [
+    {
+      "id": 10,
+      "d": "2014-02-20",
+      "lbl": "Feb 2014"
+    },
+    {
+      "id": 1052,
+      "d": "2014-11-10",
+      "lbl": "Nov 2014"
+    },
+    {
+      "id": 15084,
+      "d": "2015-03-18",
+      "lbl": "Mar 2015"
+    },
+    {
+      "id": 2168,
+      "d": "2017-03-17",
+      "lbl": "Mar 2017"
+    },
+    {
+      "id": 12576,
+      "d": "2018-03-30",
+      "lbl": "Mar 2018"
+    },
+    {
+      "id": 16062,
+      "d": "2019-10-30",
+      "lbl": "Oct 2019"
+    },
+    {
+      "id": 29260,
+      "d": "2020-06-05",
+      "lbl": "Jun 2020"
+    },
+    {
+      "id": 10321,
+      "d": "2021-06-23",
+      "lbl": "Jun 2021"
+    },
+    {
+      "id": 44710,
+      "d": "2022-02-01",
+      "lbl": "Feb 2022"
+    },
+    {
+      "id": 46399,
+      "d": "2023-01-02",
+      "lbl": "Jan 2023"
+    },
+    {
+      "id": 32553,
+      "d": "2023-10-30",
+      "lbl": "Oct 2023"
+    },
+    {
+      "id": 25285,
+      "d": "2025-01-22",
+      "lbl": "Jan 2025"
+    },
+    {
+      "id": 22252,
+      "d": "2025-09-06",
+      "lbl": "Sep 2025"
+    }
+  ]
+}
